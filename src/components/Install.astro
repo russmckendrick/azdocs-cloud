@@ -1,0 +1,409 @@
+---
+const guide = "/docs/usage/installation/";
+const latest = "https://github.com/russmckendrick/azdocs/releases/latest/download/azdocs-desktop-";
+const brew = "brew install --cask russmckendrick/tap/azdocs";
+const apt = "sudo apt install ./azdocs-desktop-linux-*.deb";
+const systems = [
+  { os: "mac", name: "macOS", chips: "Apple silicon" },
+  { os: "windows", name: "Windows", chips: "x86-64" },
+  { os: "linux", name: "Linux", chips: "Debian and Ubuntu" },
+];
+---
+<section id="workflow" tabindex="-1" aria-labelledby="tools">
+  <div class="panel workflow">
+    <div class="sheets" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="lead">
+      <h2 id="tools">Start with <em>azdocs.</em></h2>
+      <p>Free and open source. One download gives you the app, the command and the server for AI assistants.</p>
+    </div>
+    <div class="switch" role="group" aria-label="Your computer">
+      {systems.map(({ name }, i) => <button data-choice aria-pressed={i === 0} tabindex={i ? -1 : 0}>{name}</button>)}
+    </div>
+    <div class="cards">
+      {systems.map(({ os, name, chips }, i) => (
+        <article data-answer data-os={os} hidden={i > 0}>
+          <h3>{name} <small>{chips}</small></h3>
+          <ol>
+            {os === "mac" && <>
+              <li>
+                <b>Install it with Homebrew</b>
+                <div class="command"><code>brew install --cask <br/>russmckendrick/tap/azdocs</code><button data-copy={brew}>Copy</button></div>
+                <span>Or drag it from the <a href={latest + "macos-arm64.dmg"}>disk image ↓</a></span>
+              </li>
+              <li><b>Open azdocs</b><span>It is in Applications. The command is ready too.</span></li>
+            </>}
+            {os === "windows" && <>
+              <li>
+                <b>Download the installer</b>
+                <div class="files"><a href={latest + "windows-amd64.msi"} class="primary">Get the MSI ↓</a></div>
+                <span>Run it when it has arrived.</span>
+              </li>
+              <li><b>Open azdocs</b><span>It is in the Start menu. The command works in a new terminal.</span></li>
+            </>}
+            {os === "linux" && <>
+              <li>
+                <b>Download the package</b>
+                <div class="files">
+                  <a href={latest + "linux-amd64.deb"} class="primary" aria-label="Download the x86-64 package">x86-64 ↓</a>
+                  <a href={latest + "linux-arm64.deb"} class="primary" aria-label="Download the ARM64 package">ARM64 ↓</a>
+                </div>
+              </li>
+              <li>
+                <b>Install it</b>
+                <div class="command"><code>sudo apt install <br/>./azdocs-desktop-linux-*.deb</code><button data-copy={apt}>Copy</button></div>
+              </li>
+            </>}
+          </ol>
+        </article>
+      ))}
+    </div>
+    <p class="others">
+      Intel Mac, a server or a pipeline? <a href={guide + "#the-command-alone"}>Get the command alone →</a>
+      <a href="/docs/usage/configuration/">Then connect your tenant →</a>
+    </p>
+    <footer>
+      <a href="#product">Back to top ↑</a>
+      <a href="/docs/">Documentation</a>
+      <a href="https://github.com/russmckendrick/azdocs">GitHub ↗</a>
+      <a href="https://github.com/russmckendrick/azdocs/blob/main/LICENSE">MIT licence</a>
+    </footer>
+  </div>
+</section>
+<style>
+  .workflow {
+    flex-direction: column;
+    align-items: stretch;
+    padding: clamp(1.25rem, 4.5vh, 4rem) max(5%, (100% - 84rem) / 2) 0;
+    color: white;
+    --gray: #dfeaff;
+    --blue: #c2e2ff;
+    background: linear-gradient(118deg, #0b56dc, #052a7d);
+  }
+  /* The three sheets on the cover of each report, at the same slant and in its colours:
+     data/themes/backgrounds/azdocs-sheets-wide.svg in azdocs. */
+  .sheets {
+    /* No lower than the links at the foot, whatever the shape of the window. */
+    --u: min(100vw / 1600, 100dvh / 1000);
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    width: calc(1600 * var(--u));
+    height: 100%;
+  }
+  .sheets i {
+    position: absolute;
+    top: calc(-160 * var(--u));
+    left: calc((var(--x) + 49) * var(--u));
+    width: calc(372 * var(--u));
+    height: calc(var(--long) * var(--u));
+    border-radius: calc(84 * var(--u));
+    transform-origin: 0 0;
+    transform: skewX(-17deg) translateY(calc(var(--held, 0) * -106%));
+    background: linear-gradient(transparent 20%, var(--foot)), var(--sheet);
+    box-shadow: 0 calc(30 * var(--u)) calc(70 * var(--u)) #052a7d8c;
+  }
+  .sheets i:nth-child(1) {
+    --x: 1400;
+    --long: 985;
+    --sheet: #6fd0ff;
+    --foot: #4a95d2;
+  }
+  .sheets i:nth-child(2) {
+    --x: 1102;
+    --long: 795;
+    --sheet: #3f9bff;
+    --foot: #2a72d1;
+  }
+  .sheets i:nth-child(3) {
+    --x: 804;
+    --long: 560;
+    --sheet: #1f74f5;
+    --foot: #1558ca;
+  }
+  .lead {
+    margin-top: auto;
+  }
+  h2 {
+    font-size: min(6.6vw, 9.6vh, 6.75rem);
+    line-height: 0.95;
+  }
+  h2 em {
+    display: block;
+    color: #a9d8ff;
+  }
+  .lead p {
+    max-width: 27rem;
+    margin: clamp(0.625rem, 1.8vh, 1.5rem) 0 clamp(1.125rem, 3.4vh, 3rem);
+    font-size: min(1.25rem, 2.4vh);
+    color: white;
+  }
+  .switch {
+    display: none;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  article,
+  article[hidden] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.125rem, 3vh, 2rem) 1.75rem;
+    border-radius: 1.625rem;
+    color: #1d1d1f;
+    --gray: #51525a;
+    --blue: #0060bf;
+    background: white;
+    box-shadow:
+      0 40px 70px -30px #020f33b3,
+      0 8px 20px -10px #020f3366;
+  }
+  h3 {
+    margin: 0 0 clamp(0.625rem, 2vh, 1.375rem);
+    font-size: 1.75rem;
+    letter-spacing: -0.035em;
+  }
+  h3 small {
+    display: inline;
+    margin-left: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 450;
+    letter-spacing: 0;
+  }
+  ol {
+    display: grid;
+    gap: clamp(0.75rem, 2.4vh, 1.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  li {
+    position: relative;
+    padding-left: 2.375rem;
+    counter-increment: step;
+  }
+  li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: -0.0625rem;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    font-size: 0.875rem;
+    font-weight: 650;
+    color: #0060bf;
+    background: #e4f0ff;
+  }
+  li b {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 620;
+  }
+  li span {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--gray);
+  }
+  .command,
+  .files {
+    margin: 0.625rem 0 0.5rem;
+  }
+  .command {
+    position: relative;
+    padding: 0.75rem 1rem;
+    border-radius: 0.875rem;
+    color: #e6f1ff;
+    background: #0a1428;
+  }
+  code {
+    font-size: 0.875rem;
+    line-height: 1.7;
+    white-space: nowrap;
+  }
+  .command button {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 620;
+    color: #0d1c36;
+    background: white;
+  }
+  .command button:hover {
+    background: #cfe4ff;
+  }
+  .files {
+    display: flex;
+    gap: 0.625rem;
+  }
+  .primary {
+    padding: 0.6875rem 1.375rem;
+    font-weight: 600;
+  }
+  /* The visitor's own system. */
+  .yours::after {
+    content: "This computer";
+    position: absolute;
+    top: -0.8125rem;
+    right: 1.5rem;
+    padding: 0.3125rem 0.875rem;
+    border-radius: 1rem;
+    font-size: 0.8125rem;
+    font-weight: 620;
+    color: #06224f;
+    background: #ffc069;
+  }
+  .others {
+    max-width: none;
+    margin: clamp(0.875rem, 2.8vh, 1.75rem) 0 auto;
+    font-size: 1rem;
+    color: white;
+  }
+  .others a {
+    margin-left: 0.375rem;
+    font-weight: 600;
+  }
+  .others a + a {
+    margin-left: 1.5rem;
+  }
+  footer {
+    width: 100%;
+    margin: clamp(0.75rem, 2.6vh, 2rem) 0 0;
+    border-color: #ffffff3d;
+  }
+  @media (min-width: 1101px) and (max-height: 780px) {
+    .workflow {
+      padding-top: 1rem;
+    }
+    h3 {
+      font-size: 1.5rem;
+    }
+    article {
+      padding-block: 1rem;
+    }
+    footer {
+      padding-block: 0.75rem;
+    }
+  }
+  @media (max-width: 1100px) {
+    .workflow {
+      padding: 1rem 6% 0;
+      background: linear-gradient(118deg, #0a48bd, #052a7d);
+    }
+    /* Words lie across them here, so they stay dark enough to read on. */
+    .sheets {
+      --u: calc(100vw / 900);
+    }
+    .sheets i:nth-child(1) {
+      --sheet: #2470e4;
+      --foot: #0c44ad;
+    }
+    .sheets i:nth-child(2) {
+      --sheet: #1863de;
+      --foot: #0b409f;
+    }
+    .sheets i:nth-child(3) {
+      --sheet: #0f55d2;
+      --foot: #093a94;
+    }
+    h2 {
+      font-size: min(13vw, 7.4vh, 5rem);
+    }
+    .lead p {
+      max-width: 21rem;
+      margin: 0.625rem 0 1rem;
+      font-size: 1rem;
+    }
+    .switch {
+      display: flex;
+      align-self: flex-start;
+      margin-bottom: 1.125rem;
+      background: #03184acc;
+    }
+    .switch button {
+      padding: 0.625rem 1.125rem;
+      font-size: 0.9375rem;
+      color: white;
+    }
+    .switch [aria-pressed="true"] {
+      color: #0d1c36;
+    }
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    article[hidden] {
+      display: none;
+    }
+    article {
+      max-width: 34rem;
+      padding: 1.125rem 1.125rem 1.25rem;
+    }
+    .others {
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+    }
+    .others a,
+    .others a + a {
+      display: block;
+      margin: 0.1875rem 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheets i {
+      animation: hang 9s ease-in-out infinite alternate;
+    }
+    .sheets i:nth-child(2) {
+      animation-duration: 12s;
+    }
+    .sheets i:nth-child(3) {
+      animation-duration: 10.5s;
+      animation-direction: alternate-reverse;
+    }
+    .workflow:not(.here) .sheets i {
+      animation-play-state: paused;
+    }
+    /* They slide in one after another, along their own slant. */
+    .crossing .sheets i:nth-child(1) {
+      --held: calc(1 - var(--arrival));
+    }
+    .crossing .sheets i:nth-child(2) {
+      --held: calc((var(--early) + var(--late)) / 2);
+    }
+    .crossing .sheets i:nth-child(3) {
+      --held: var(--late);
+    }
+    .crossing .others {
+      opacity: var(--detail);
+      transform: translateY(calc(var(--late) * 38vh));
+    }
+    .crossing :is(.lead, .switch) {
+      opacity: var(--detail);
+      transform: translateY(calc(var(--late) * 8vh));
+    }
+    .crossing article {
+      opacity: var(--detail);
+      transform: translateY(calc(var(--late) * var(--rise, 14vh)));
+    }
+    .crossing article:nth-child(2) {
+      --rise: 22vh;
+    }
+    .crossing article:nth-child(3) {
+      --rise: 30vh;
+    }
+  }
+  @keyframes hang {
+    to {
+      translate: calc(1.6rem * 0.3057) -1.6rem;
+    }
+  }
+</style>

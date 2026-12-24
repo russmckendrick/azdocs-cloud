@@ -1,6 +1,5 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
 
 ## Platform
 
@@ -33,7 +32,7 @@ diagrams, reports, and later comparisons.
 
 ## Operating Context
 
-The product is available as a scriptable CLI and a Tauri desktop application.
+The product is one executable with a native desktop app, CLI and MCP server.
 Collection, connection tests, and explicit website capture need network access;
 reports, diagrams, the terminal browser, and desktop exploration read the saved
 SQLite evidence offline.

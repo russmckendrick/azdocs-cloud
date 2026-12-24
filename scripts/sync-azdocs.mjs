@@ -1,6 +1,7 @@
 import { access, cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { azdocsRef as ref } from "../src/data/azdocs-ref.mjs";
 
 const projectRoot = process.cwd();
 const generatedRoot = path.join(projectRoot, ".azdocs-source");
@@ -13,7 +14,6 @@ const localRoot = path.resolve(
   process.env.AZDOCS_SOURCE ?? "../azdocs"
 );
 const repository = "russmckendrick/azdocs";
-const ref = process.env.AZDOCS_REF ?? "main";
 
 const sharedAssets = new Map([
   ["data/fonts/IBMPlexSans-Regular.ttf", "fonts/IBMPlexSans-Regular.ttf"],

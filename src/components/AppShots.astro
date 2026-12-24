@@ -1,0 +1,92 @@
+---
+// Photographs of the real app, one over another, so choosing one fades to it.
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+interface Props {
+  shots: readonly (readonly [file: string, alt: string])[];
+  sizes: string;
+  shown?: number;
+  dark?: boolean;
+}
+const { shots, sizes, shown = 0, dark = false } = Astro.props;
+const files = import.meta.glob<ImageMetadata>("../generated/shots/*.png", { eager: true, import: "default" });
+const pictures = await Promise.all(
+  shots.map(async ([file, alt]) => ({
+    alt,
+    ...(await getImage({
+      src: files[`../generated/shots/${file}.png`],
+      format: "webp",
+      quality: 86,
+      widths: [900, 1400, 2000, 2760],
+      sizes,
+    })),
+  })),
+);
+---
+<div class:list={["app", { dark }]}>
+  <div>
+    {pictures.map(({ alt, src, srcSet, attributes }, i) => (
+      <img data-shot class:list={{ on: i === shown }} aria-hidden={i !== shown}
+        src={src} srcset={srcSet.attribute} sizes={attributes.sizes}
+        alt={alt} width="1380" height="850" loading="lazy" decoding="async" />
+    ))}
+  </div>
+</div>
+<style>
+  .app {
+    --corner: clamp(0.5625rem, 1.15vw, 1.125rem);
+    position: relative;
+    flex: none;
+    border-radius: var(--corner);
+    box-shadow:
+      0 60px 110px -40px #0a2a5c73,
+      0 18px 40px -18px #0a2a5c40,
+      0 0 0 1px #0b2a5214;
+  }
+  .app.dark {
+    box-shadow:
+      0 60px 130px -30px #000c,
+      0 0 0 1px #ffffff2b;
+  }
+  .app > div {
+    position: relative;
+    overflow: hidden;
+    border-radius: inherit;
+    aspect-ratio: 1380 / 850;
+    background: #f4f5f8;
+  }
+  .app.dark > div {
+    background: #1b1b1d;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  /* The one coming in covers the one going out, so the window never dims. */
+  img.on {
+    opacity: 1;
+    z-index: 1;
+  }
+  img:not(.on) {
+    transition-delay: 0.12s;
+  }
+  /* A whole window is too small to read on a phone. Move in on the part that
+     matters, which each section says. */
+  @media (max-width: 760px) {
+    .app > div {
+      aspect-ratio: var(--phone-shape, 1 / 1);
+    }
+    img {
+      inset: auto;
+      max-width: none;
+      width: calc(100% * var(--phone-zoom, 1));
+      left: calc(-100% * var(--phone-zoom, 1) * var(--phone-x, 0));
+      top: 0;
+      translate: 0 calc(-100% * var(--phone-y, 0));
+    }
+  }
+</style>

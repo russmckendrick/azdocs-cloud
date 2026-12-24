@@ -1,0 +1,209 @@
+---
+import { contoso, count, inWords } from "../lib/contoso";
+import { download } from "../lib/downloads";
+const { summary, snapshots, transcripts } = contoso;
+const database = download("contoso-database.zip");
+const { command, output } = transcripts.sample;
+---
+<section id="try" tabindex="-1" aria-labelledby="try-title">
+  <div class="panel try">
+    <h2 id="try-title">Try it without <em>Azure.</em></h2>
+    <p>Contoso is made up, but it is built into azdocs: {summary.resources} resources, {inWords(snapshots.length)} snapshots and everything you have seen on this page. No account. No credentials.</p>
+    <div class="command">
+      <code><b aria-hidden="true">$</b> {command}</code>
+      <button data-copy={command}>Copy</button>
+    </div>
+    <small class="printed">{output.split("\n")[0]}</small>
+    <div class="ways">
+      <a href="/docs/usage/installation/">
+        <strong>Open the app</strong>
+        <span>It shows Contoso until you collect a snapshot of your own.</span>
+        <i>Install azdocs →</i>
+      </a>
+      <a href="/docs/usage/getting-started/">
+        <strong>Follow the guide</strong>
+        <span>Report on Contoso, compare its snapshots and export its code.</span>
+        <i>Getting started →</i>
+      </a>
+      <a href={database.href} download aria-label={`Download the Contoso database, ${database.extension}, ${database.bytes}`}>
+        <strong>Take the data</strong>
+        <span>One SQLite file, with {count(summary.findings, "finding")} in the newest snapshot. Query it with your own tools.</span>
+        <i>Download, {database.bytes} ↓</i>
+      </a>
+    </div>
+  </div>
+</section>
+<style>
+  .try {
+    flex-direction: column;
+    text-align: center;
+    padding: 2rem max(6%, (100% - 72.5rem) / 2);
+    color: white;
+    --gray: #dbe4f5;
+    --blue: #b9deff;
+    background:
+      radial-gradient(ellipse 46% 56% at 12% 96%, #0a63d8, transparent),
+      radial-gradient(ellipse 46% 56% at 90% 92%, #5b3bd6, transparent),
+      radial-gradient(ellipse 40% 30% at 50% 52%, #1f58c24d, transparent),
+      #050b17;
+  }
+  h2 {
+    font-size: min(6.4vw, 10.4vh, 6rem);
+  }
+  p {
+    max-width: 47.5rem;
+    margin: 1.125rem auto clamp(1.375rem, 4.6vh, 2.75rem);
+  }
+  .command {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.75rem;
+    padding: 0.75rem 0.75rem 0.75rem 1.875rem;
+    border-radius: 1.5rem;
+    background: #ffffff1a;
+    backdrop-filter: blur(20px);
+    box-shadow:
+      inset 0 0 0 1px #ffffff38,
+      0 30px 80px -24px #1a7bffa6;
+  }
+  .command code {
+    font: 500 clamp(1.125rem, 2.2vw, 2rem) / 1.3 var(--font-mono);
+    letter-spacing: -0.03em;
+  }
+  .command b {
+    font-weight: 500;
+    color: #7ee7bd;
+  }
+  .command button {
+    flex: none;
+    min-width: 6rem;
+    padding: 0.875rem 1.5rem;
+    border-radius: 0.9375rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: #0a1a33;
+    background: white;
+  }
+  .command button:hover {
+    color: #0a1a33;
+    background: #dcebff;
+  }
+  .printed {
+    margin-top: 1rem;
+    font: 0.8125rem var(--font-mono);
+    letter-spacing: normal;
+    color: #a6e9cc;
+  }
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.125rem;
+    width: 100%;
+    margin-top: clamp(1.75rem, 7vh, 4.5rem);
+    text-align: left;
+  }
+  .ways a {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 1.625rem;
+    border-radius: 1.375rem;
+    background: #ffffff14;
+    box-shadow: inset 0 0 0 1px #ffffff1f;
+  }
+  .ways a:hover {
+    color: inherit;
+    background: #ffffff26;
+  }
+  strong {
+    font-size: 1.3125rem;
+    font-weight: 640;
+    letter-spacing: -0.024em;
+  }
+  .ways span {
+    margin: 0.4375rem 0 1.125rem;
+    font-size: 1rem;
+    color: var(--gray);
+    text-wrap: pretty;
+  }
+  i {
+    margin-top: auto;
+    font-style: normal;
+    color: var(--blue);
+  }
+  @media (max-width: 900px) {
+    .try {
+      padding: 1.625rem 6%;
+    }
+    h2 {
+      font-size: min(10.5vw, 3.75rem);
+    }
+    p {
+      margin: 0.75rem auto 1.25rem;
+      font-size: 1rem;
+    }
+    .command {
+      width: 100%;
+      max-width: 32.5rem;
+      gap: 0.625rem;
+      padding: 0.5rem 0.5rem 0.5rem 1rem;
+      border-radius: 1.125rem;
+    }
+    .command code {
+      font-size: clamp(0.8125rem, 3.9vw, 1.25rem);
+      text-align: left;
+    }
+    .command button {
+      min-width: 4.625rem;
+      padding: 0.6875rem 0.875rem;
+      border-radius: 0.75rem;
+      font-size: 0.9375rem;
+    }
+    .printed {
+      font-size: 0.6875rem;
+    }
+    .ways {
+      grid-template-columns: 1fr;
+      gap: 0.625rem;
+      max-width: 32.5rem;
+      margin-top: 1.375rem;
+    }
+    .ways a {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      padding: 0.875rem 1.125rem;
+      border-radius: 1.125rem;
+    }
+    strong {
+      font-size: 1.125rem;
+    }
+    .ways span {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin: 3px 0 0;
+      font-size: 0.875rem;
+    }
+    i {
+      font-size: 0.875rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .crossing > * {
+      opacity: calc(var(--detail) - var(--depart));
+      transform: translateY(calc(var(--late) * 9vh - var(--depart) * 6vh));
+    }
+    .crossing .command {
+      transform: scale(calc(0.8 + var(--detail) * 0.2));
+    }
+    .crossing .ways a {
+      transform: translateY(calc(var(--late) * var(--rise, 12vh)));
+    }
+    .crossing .ways a:first-child {
+      --rise: 6vh;
+    }
+    .crossing .ways a:last-child {
+      --rise: 18vh;
+    }
+  }
+</style>

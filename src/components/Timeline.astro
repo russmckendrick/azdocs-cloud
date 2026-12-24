@@ -1,0 +1,98 @@
+---
+import { capital, contoso, count, inWords, longDate, month, newest, oldest, shortDate } from "../lib/contoso";
+import AppShots from "./AppShots.astro";
+const { snapshots } = contoso;
+const last = snapshots.length - 1;
+// The words below say which way each figure went.
+if (newest.resources <= oldest.resources || newest.findings >= oldest.findings)
+  throw new Error("Contoso no longer grows while its findings fall. Rewrite Timeline.astro.");
+---
+<section id="timeline" tabindex="-1" aria-labelledby="timeline-title">
+  <div class="panel timeline">
+    <div class="copy">
+      <h2 id="timeline-title">Keep the <em>history.</em></h2>
+      <p>{capital(inWords(snapshots.length))} snapshots, from {month(oldest.collected)} to {month(newest.collected)}. Contoso grew from {oldest.resources} to {newest.resources} resources while its findings fell from {oldest.findings} to {newest.findings}.</p>
+      <div class="switch" role="group" aria-label="Snapshot date">
+        {snapshots.map(({ collected }, i) => (
+          <button data-choice aria-pressed={i === last} tabindex={i === last ? 0 : -1}>{shortDate(collected).replace("Sept", "Sep")}</button>
+        ))}
+      </div>
+    </div>
+    <AppShots
+      shown={last}
+      sizes="(max-width: 760px) 170vw, 80vw"
+      shots={snapshots.map((s, i) => [
+        i === last ? "snapshots" : `history-${i + 1}`,
+        `The Snapshots page of azdocs on ${longDate(s.collected)}: ${s.notes}. ${count(s.resources, "resource")} and ${count(s.findings, "finding")}.`,
+      ])}
+    />
+  </div>
+</section>
+<style>
+  .timeline {
+    flex-direction: column;
+    justify-content: flex-start;
+    text-align: center;
+    padding: clamp(1.625rem, 5.4vh, 3.75rem) 6% 0;
+    background:
+      radial-gradient(ellipse 60% 46% at 50% 74%, #bfe3ee, transparent 72%),
+      linear-gradient(#fff, #eff6f9);
+  }
+  .copy {
+    width: auto;
+  }
+  h2 {
+    font-size: min(6.2vw, 10vh, 5.75rem);
+  }
+  p {
+    max-width: 47.5rem;
+    margin: 1rem auto 1.375rem;
+  }
+  .switch {
+    background: #0f3c4a12;
+  }
+  .switch button {
+    min-width: 5.5rem;
+    padding-inline: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .timeline :global(.app) {
+    width: min(84vw, 77.5rem);
+    margin-top: clamp(1.25rem, 3.6vh, 2.375rem);
+    /* The window runs on past the foot of the panel. */
+    margin-bottom: -24vw;
+  }
+  @media (max-width: 900px) {
+    h2 {
+      font-size: min(10.5vw, 4rem);
+    }
+    .switch {
+      width: 100%;
+    }
+    .switch button {
+      min-width: 0;
+      flex: 1;
+      padding-inline: 0;
+      font-size: clamp(0.6875rem, 3.1vw, 0.875rem);
+    }
+    .timeline :global(.app) {
+      width: 100%;
+      --phone-zoom: 1.95;
+      --phone-x: 0.16;
+      --phone-y: 0.075;
+      --phone-shape: 1 / 1.08;
+      margin-bottom: 0;
+    }
+    .timeline {
+      padding-bottom: 1.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .crossing :global(.app) {
+      will-change: transform;
+      transform-origin: 50% 0;
+      transform: perspective(100rem) translateY(calc(var(--early) * 34vh))
+        rotateX(calc(var(--early) * 24deg)) scale(calc(1 + var(--depart) * 0.14));
+    }
+  }
+</style>

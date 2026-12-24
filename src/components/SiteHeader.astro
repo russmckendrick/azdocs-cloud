@@ -1,64 +1,270 @@
 ---
-const currentPath = Astro.url.pathname;
-const onDocs = currentPath.startsWith("/docs");
+interface Props { home: boolean }
+const { home } = Astro.props;
+const docs = Astro.url.pathname.startsWith("/docs/");
 ---
-
 <header class="site-header" data-site-header>
   <div class="header-inner">
-    <a class="brand" href="/" aria-label="azdocs home">
-      <img src="/docs/marks/assets/azdocs-lockup-reversed.svg" alt="azdocs" width="172" height="69" />
+    <a class="brand" href={home?"#product":"/"} aria-label="azdocs home">
+      <img src="/docs/marks/assets/azdocs-lockup-primary.svg" alt="azdocs" width="140" height="56"/>
+      {home && <img class="by-night" src="/docs/marks/assets/azdocs-lockup-reversed.svg" alt="" width="140" height="56"/>}
     </a>
-
-    <nav class="desktop-nav" aria-label="Primary navigation">
-      <a href="/#product">Product</a>
-      <a href="/#exports">Exports</a>
-      <a href="/docs/" aria-current={onDocs ? "page" : undefined}>Documentation</a>
-    </nav>
-
-    <div class="header-actions">
-      <a class="github-link" href="https://github.com/russmckendrick/azdocs" target="_blank" rel="noreferrer">
+    <button class="menu-button" type="button" aria-label="Navigation menu" aria-expanded="false" aria-controls="site-nav">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+    <nav id="site-nav" aria-label="Primary navigation">
+      <a href={home ? "#product" : "/"} aria-current={home ? "page" : undefined}>Home</a>
+      <a href="/docs/" aria-current={docs?"location":undefined}>Docs</a>
+      <a class="github-link" aria-label="GitHub" title="GitHub" href="https://github.com/russmckendrick/azdocs" target="_blank" rel="noreferrer">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.69c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.55 9.55 0 0 1 12 7.01c.85 0 1.71.11 2.51.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.86V21c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
         </svg>
         <span>GitHub</span>
       </a>
-      <a class="header-cta" href="/docs/usage/installation/">Install</a>
-      <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-button>
-        <span class="sr-only">Open menu</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M4 17h16" />
-        </svg>
-      </button>
-    </div>
+      {home && <button class="keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" aria-haspopup="dialog">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg>
+      </button>}
+      {!home && <a class="find-guide" href={docs ? "#find-guide" : "/docs/#find-guide"} aria-label="Find a guide" title={docs ? "Find a guide (/)" : "Find a guide"}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
+      </a>}
+    </nav>
+    <a class="header-cta" href="/docs/usage/installation/">Get azdocs</a>
   </div>
-
-  <nav class="mobile-nav" id="mobile-menu" aria-label="Mobile navigation" data-mobile-menu hidden>
-    <a href="/#product">Product</a>
-    <a href="/#exports">Exports</a>
-    <a href="/docs/">Documentation</a>
-    <a href="https://github.com/russmckendrick/azdocs">GitHub</a>
-  </nav>
+  {home && <div class="progress"></div>}
 </header>
 
 <script>
-  const header = document.querySelector<HTMLElement>("[data-site-header]");
-  const menuButton = document.querySelector<HTMLButtonElement>("[data-menu-button]");
-  const mobileMenu = document.querySelector<HTMLElement>("[data-mobile-menu]");
-
-  menuButton?.addEventListener("click", () => {
-    const expanded = menuButton.getAttribute("aria-expanded") === "true";
-    menuButton.setAttribute("aria-expanded", String(!expanded));
-    if (mobileMenu) mobileMenu.hidden = expanded;
+  const header = document.querySelector<HTMLElement>("[data-site-header]")!;
+  const menu = header.querySelector<HTMLButtonElement>(".menu-button")!;
+  const nav = header.querySelector("nav")!;
+  const mobile = matchMedia("(max-width: 680px)");
+  function toggle(open: boolean) {
+    menu.setAttribute("aria-expanded", String(open));
+    nav.classList.toggle("expanded", open);
+  }
+  menu.onclick = () => toggle(!nav.classList.contains("expanded"));
+  nav.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a,button")) toggle(false);
   });
-
-  mobileMenu?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      menuButton?.setAttribute("aria-expanded", "false");
-      mobileMenu.hidden = true;
+  for (const event of ["pointerdown", "focusin"]) {
+    document.addEventListener(event, (e) => {
+      const target = e.target as Node;
+      if (nav.classList.contains("expanded") && !header.contains(target))
+        toggle(false);
     });
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && nav.classList.contains("expanded")) {
+      toggle(false);
+      menu.focus();
+    }
   });
-
-  const updateHeader = () => header?.classList.toggle("is-scrolled", window.scrollY > 12);
-  updateHeader();
-  window.addEventListener("scroll", updateHeader, { passive: true });
+  mobile.addEventListener("change", () => toggle(false));
 </script>
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    background: white;
+    box-shadow: 0 1px var(--line);
+    color: var(--ink);
+    font: 500 0.875rem/1.25 var(--font-sans);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: min(calc(100% - 4rem), var(--max-width));
+    height: var(--header-height);
+    margin: auto;
+    gap: 1.25rem;
+  }
+  .brand img {
+    display: block;
+    width: 8.75rem;
+    height: auto;
+  }
+  .brand .by-night {
+    display: none;
+  }
+  /* On the homepage the header takes the tone of the section under it. */
+  :global(html:has(.home)) .site-header {
+    background: #fff;
+    transition:
+      background 0.45s,
+      color 0.45s;
+  }
+  :global(html:has(.home):not(.day)) .site-header {
+    background: #05080f;
+    color: #f5f5f7;
+    box-shadow: 0 1px #ffffff1a;
+  }
+  :global(html:has(.home):not(.day)) .brand img {
+    display: none;
+  }
+  :global(html:has(.home):not(.day)) .brand .by-night {
+    display: block;
+  }
+  :global(html:has(.home):not(.day)) :is(nav a:hover, button:hover, nav a[aria-current]) {
+    color: #8dcbff;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    gap: clamp(1.125rem, 2vw, 1.875rem);
+  }
+  a,
+  button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    text-decoration: none;
+    color: inherit;
+    transition:
+      color 0.18s,
+      background 0.18s;
+  }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+  }
+  nav a:hover,
+  button:hover,
+  nav a[aria-current] {
+    color: var(--azure-bright);
+  }
+  nav > a[aria-current]:after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .header-cta {
+    padding: 0 1.125rem;
+    border-radius: 1.5rem;
+    color: white;
+    background: var(--azure);
+    font-weight: 600;
+  }
+  .header-cta:hover {
+    background: #005fbd;
+  }
+  .github-link span,
+  .menu-button {
+    display: none;
+  }
+  .github-link svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: currentColor;
+  }
+  button svg,
+  .find-guide svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.65;
+  }
+  @media (max-width: 680px) {
+    .header-inner {
+      width: calc(100% - 2rem);
+      gap: 0.625rem;
+    }
+    .brand {
+      margin-right: auto;
+    }
+    .brand img {
+      width: clamp(6.75rem, 28vw, 8.75rem);
+    }
+    .header-cta {
+      font-size: 0.8125rem;
+      min-height: 2.25rem;
+      padding: 0 0.875rem;
+    }
+    .menu-button {
+      display: flex;
+      order: 3;
+      width: 2.5rem;
+      border-radius: 50%;
+      background: var(--panel);
+    }
+    .menu-button[aria-expanded="true"] svg {
+      display: none;
+    }
+    .menu-button[aria-expanded="true"]:before,
+    .menu-button[aria-expanded="true"]:after {
+      content: "";
+      position: absolute;
+      width: 1.125rem;
+      height: 1.6px;
+      background: currentColor;
+      transform: rotate(45deg);
+    }
+    .menu-button[aria-expanded="true"]:after {
+      transform: rotate(-45deg);
+    }
+    nav {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      max-height: calc(100dvh - var(--header-height));
+      overflow: auto;
+      overscroll-behavior: contain;
+      background: white;
+      box-shadow: 0 20px 32px #05163322;
+      border-top: 1px solid var(--line);
+      padding: 0.75rem max(6%, (100% - 45rem)/2) 1.375rem;
+    }
+    :global(html:has(.home)) nav {
+      color: var(--ink);
+    }
+    :global(html:has(.home):not(.day)) .menu-button {
+      background: #ffffff24;
+    }
+    :global(html:has(.home):not(.day)) nav :is(a:hover, button:hover, a[aria-current]) {
+      color: var(--azure-bright);
+    }
+    nav.expanded {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 0.875rem;
+    }
+    nav a,
+    nav button {
+      justify-content: flex-start;
+      min-height: 2.875rem;
+      font-size: 1rem;
+      gap: 0.5rem;
+    }
+    nav > a[aria-current]:after {
+      inset: auto auto 3px 0;
+      width: 1.375rem;
+    }
+    .github-link span {
+      display: inline;
+    }
+    nav button:after,
+    .find-guide:after {
+      content: attr(aria-label);
+      font-size: 0.875rem;
+      white-space: normal;
+      text-align: left;
+    }
+    nav button svg,
+    .find-guide svg {
+      flex: none;
+    }
+  }
+</style>

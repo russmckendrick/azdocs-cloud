@@ -1,7 +1,8 @@
 import path from "node:path";
+import { azdocsRef } from "../data/azdocs-ref.mjs";
 
 const sourceMarker = "/.azdocs-source/docs/";
-const githubRoot = "https://github.com/russmckendrick/azdocs/blob/main/";
+const githubRoot = `https://github.com/russmckendrick/azdocs/blob/${azdocsRef}/`;
 
 function walk(node, visitor) {
   visitor(node);
@@ -34,6 +35,7 @@ function rewriteLink(url, currentSource) {
   );
   const suffix = hash ? `#${hash}` : "";
 
+  if (target.includes("/tools/") && !target.startsWith("../")) return githubRoot + "docs/" + target + suffix;
   if (target.startsWith("../")) {
     return `${githubRoot}${target.replace(/^\.\.\//, "")}${suffix}`;
   }

@@ -1,6 +1,7 @@
 ---
 import type { MarkdownHeading } from "astro";
 import BaseLayout from "./BaseLayout.astro";
+import { azdocsRef } from "../data/azdocs-ref.mjs";
 import { docHref, docSection, docsBySection, docTitle, orderedDocs, type DocsEntry } from "../lib/docs";
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { entry, entries, headings } = Astro.props;
+const searchHeadings = (candidate:DocsEntry) => candidate.body?.match(/^#{2,3} .+$/gm)?.join(" ").toLowerCase();
 const title = docTitle(entry);
 const groups = docsBySection(entries);
 const ordered = orderedDocs(entries);
@@ -36,10 +38,11 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.
   className="docs-page"
 >
   <div class="docs-shell">
-    <aside class="docs-sidebar" aria-label="Documentation navigation">
+    <button class="browse-docs" aria-expanded="false" aria-controls="guide-nav">Browse documentation <span>⌄</span></button>
+    <aside id="guide-nav" class="docs-sidebar" aria-label="Documentation navigation">
       <div class="docs-search">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m12.5 12.5 4 4" /></svg>
-        <input type="search" placeholder="Filter documentation" aria-label="Filter documentation" data-docs-filter />
+        <input id="find-guide" type="search" placeholder="Find a guide" aria-label="Find a guide by title or heading" aria-keyshortcuts="/" data-docs-filter /><kbd>/</kbd>
       </div>
       <nav data-docs-navigation>
         {Array.from(groups).map(([groupName, groupEntries]) => (
@@ -51,33 +54,18 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.
                 class:list={{ "is-active": candidate.id === entry.id }}
                 aria-current={candidate.id === entry.id ? "page" : undefined}
                 data-docs-link
+                data-headings={searchHeadings(candidate)}
               >
                 {docTitle(candidate)}
               </a>
             ))}
           </div>
         ))}
-        <p class="docs-sidebar-empty" data-docs-empty>No matching pages.</p>
+        <p role="status" class="docs-sidebar-empty" data-docs-empty>No matching pages.</p>
       </nav>
     </aside>
 
     <div class="docs-content">
-      <details class="docs-mobile-nav">
-        <summary>{sectionLabels[section] ?? "Documentation"} · {title}</summary>
-        <div class="mobile-doc-links">
-          {Array.from(groups).map(([groupName, groupEntries]) => (
-            <div class="docs-group">
-              <h2>{sectionLabels[groupName] ?? groupName}</h2>
-              {groupEntries.map((candidate) => (
-                <a href={docHref(candidate)} class:list={{ "is-active": candidate.id === entry.id }}>
-                  {docTitle(candidate)}
-                </a>
-              ))}
-            </div>
-          ))}
-        </div>
-      </details>
-
       <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
         <a href="/docs/">Docs</a>
         {section !== "overview" && (
@@ -94,13 +82,27 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.
         )}
       </nav>
 
-      <article class="markdown-body">
+      {entry.id === "README" && <section class="start">
+        <h1>Documentation</h1>
+        <p>Start with a read-only collection. Then explore the saved snapshot, compare changes or export a report.</p>
+        <nav aria-label="Getting started">
+          {[
+            ["installation","Install azdocs","Choose a package for your system."],
+            ["configuration","Connect to Azure","Set up a tenant and Reader access."],
+            ["collecting","Collect a snapshot","Choose scope and check coverage."],
+            ["desktop","Explore the estate","Review findings and relationships."],
+            ["reports","Publish a report","Choose formats and branding."],
+            ["mcp","Connect an assistant","Use MCP with saved evidence."]
+          ].map(([slug,name,label]) => <a href={'/docs/usage/'+slug+'/'}><strong>{name} →</strong>{label}</a>)}
+        </nav>
+      </section>}
+      <article class:list={["markdown-body",{"overview-body":entry.id==="README"}]}>
         <slot />
       </article>
 
       <div class="docs-source-note">
-        <span>Imported from the azdocs repository during this build.</span>
-        <a href={`https://github.com/russmckendrick/azdocs/blob/main/${sourcePath}`} target="_blank" rel="noreferrer">View source on GitHub</a>
+        <span>azdocs documentation</span>
+        <a href={`https://github.com/russmckendrick/azdocs/blob/${azdocsRef}/${sourcePath}`} target="_blank" rel="noreferrer">View source on GitHub</a>
       </div>
 
       <nav class="docs-pagination" aria-label="Previous and next documentation pages">
@@ -129,50 +131,5 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.
     )}
   </div>
 
-  <script>
-    const filter = document.querySelector<HTMLInputElement>("[data-docs-filter]");
-    const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-docs-link]")];
-    const groups = [...document.querySelectorAll<HTMLElement>("[data-docs-group]")];
-    const empty = document.querySelector<HTMLElement>("[data-docs-empty]");
-
-    filter?.addEventListener("input", () => {
-      const query = filter.value.trim().toLocaleLowerCase();
-      let visibleCount = 0;
-      for (const link of links) {
-        const visible = link.textContent?.toLocaleLowerCase().includes(query) ?? false;
-        link.hidden = !visible;
-        if (visible) visibleCount += 1;
-      }
-      for (const group of groups) {
-        group.hidden = !group.querySelector("a:not([hidden])");
-      }
-      if (empty) empty.style.display = visibleCount === 0 ? "block" : "none";
-    });
-
-    const diagrams = document.querySelectorAll(".mermaid");
-    if (diagrams.length > 0) {
-      for (const diagram of diagrams) {
-        diagram.setAttribute("tabindex", "0");
-        diagram.setAttribute("aria-label", "Diagram. Scroll horizontally to view on smaller screens.");
-      }
-
-      const { default: mermaid } = await import("mermaid");
-      mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: "strict",
-        theme: "dark",
-        fontFamily: "Plex, Segoe UI, sans-serif",
-        themeVariables: {
-          background: "#091725",
-          primaryColor: "#10263a",
-          primaryTextColor: "#eaf3fa",
-          primaryBorderColor: "#3d6d90",
-          lineColor: "#49b6ff",
-          secondaryColor: "#0d2132",
-          tertiaryColor: "#091725"
-        }
-      });
-      await mermaid.run({ querySelector: ".mermaid" });
-    }
-  </script>
+  <script src="../scripts/docs.ts"></script>
 </BaseLayout>

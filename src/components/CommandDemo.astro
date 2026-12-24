@@ -1,0 +1,630 @@
+---
+import { contoso, count, dayMonth, examples, inWords, previous } from "../lib/contoso";
+const { azdocs, high, returned, trace, transcripts } = contoso;
+// What these commands really printed when the sample was exported.
+const demos = [
+  ["Snapshots", transcripts.history],
+  ["Compare", transcripts.compare],
+  ["Report", transcripts.report],
+] as const;
+const [ssh] = examples;
+const icon = (name: string) => `/azure-icons/${name}.svg`;
+const questions = [
+  {
+    name: "Connections",
+    question: `What’s connected to ${trace.endpoint}?`,
+    answer: `It is a private endpoint in ${trace.group}. It gives ${trace.network} a private route to ${trace.target}.`,
+    tool: "trace_connections", asked: trace.endpoint, got: count(returned.trace, "connection"),
+    chain: [["virtual-network", trace.network], ["private-endpoint", trace.endpoint], ["sql-server", trace.target]],
+    to: "maps", label: "See it on the map",
+  },
+  {
+    name: "Findings",
+    question: "Which high-severity findings should I check first?",
+    answer: `There are ${inWords(high.total)}, from ${count(high.checks, "check").replace(/^\d+/, inWords(high.checks))}. Start with this one. Its ${ssh.evidence[0][1]} rule lets any address reach port ${ssh.evidence[1][1]}.`,
+    tool: "list_findings", asked: "high", got: count(returned.findings, "finding"),
+    chain: [["network-security-group", ssh.resource]],
+    note: ssh.severity,
+    to: "review", label: "See the findings",
+  },
+  {
+    name: "Changes",
+    question: `What changed on ${ssh.resource} since ${dayMonth(previous.collected)}?`,
+    answer: `The source address on its SSH rule. Any address can now reach the port, which raised ${inWords(ssh.raised)} new high-severity findings.`,
+    tool: "compare_snapshots", asked: "", got: count(returned.changes, "changed resource"),
+    values: [ssh.before, ssh.after],
+    to: "changes", label: "Compare the snapshots",
+  },
+];
+const widest = (output: string) =>
+  Math.max(...output.split("\n").map((line) => line.length));
+/** Gives the words that matter in the output the colour a terminal would. */
+const lit = (line: string) =>
+  line
+    .split(/(\bpartial\b|\bcomplete\b|->|\b\d+ (?:added|removed|changed|resolved|new findings)\b)/)
+    .map((part) => ({
+      part,
+      tone: /partial|removed|new findings/.test(part) ? "warm" : /complete|added|resolved/.test(part) ? "good" : /->|changed/.test(part) ? "cool" : undefined,
+    }));
+---
+<section id="cli" tabindex="-1" aria-labelledby="cli-title">
+  <div class="panel cli">
+    <div class="copy">
+      <h2 id="cli-title">Or just <em>type.</em></h2>
+      <p>Collect, compare and export with one command, on your own machine or in a pipeline.</p>
+    </div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <i aria-hidden="true"></i>
+        <div role="group" aria-label="Example commands">
+          {demos.map(([name], i) => <button data-choice aria-pressed={i === 0} tabindex={i ? -1 : 0}>{name}</button>)}
+        </div>
+        <button data-replay>Replay</button>
+      </div>
+      <div aria-live="polite">
+        {demos.map(([, { command, output }], i) => (
+          <article data-answer hidden={i !== 0}>
+            <div class="prompt"><b aria-hidden="true">$</b><code>{command}</code></div>
+            <div class:list={["output", { table: output.startsWith("┌") }]} style={`--columns:${widest(output)}`}>
+              {output.split("\n").map((line) => <div class="line">{lit(line).map(({ part, tone }) => tone ? <span class={tone}>{part}</span> : part)}</div>)}
+            </div>
+            <div class="cursor" aria-hidden="true">$ <span></span></div>
+          </article>
+        ))}
+      </div>
+    </div>
+    <div class="foot">
+      <small>Recorded from azdocs {azdocs.version} on the Contoso sample.</small>
+      <a href="/docs/usage/cli/">Every command →</a>
+    </div>
+  </div>
+</section>
+<section id="mcp" tabindex="-1" aria-labelledby="mcp-title">
+  <div class="panel mcp">
+    <div class="copy">
+      <h2 id="mcp-title">Ask about <br/><em>your estate.</em></h2>
+      <p>Connect an AI assistant through the Model Context Protocol. It reads your saved snapshots, and never touches Azure or your credentials.</p>
+      <div class="switch" role="group" aria-label="Example questions">
+        {questions.map(({ name }, i) => <button data-choice aria-pressed={i === 0} tabindex={i ? -1 : 0}>{name}</button>)}
+      </div>
+      <a class="guide" href="/docs/usage/mcp/">Connect an assistant →</a>
+    </div>
+    <div class="conversation">
+      <div aria-live="polite">
+        {questions.map(({ question, answer, tool, asked, got, chain, note, values, to, label }, i) => (
+          <article data-answer hidden={i !== 0}>
+            <p class="question">{question}</p>
+            <div class="reply">
+              <div class="tool"><img src="/docs/marks/assets/azdocs-mark-small-primary.svg" width="26" height="26" alt="azdocs" /><code>{tool} <span>{asked}</span></code><small>{got}</small></div>
+              <p>{answer}</p>
+              {chain && (
+                <ol class:list={["chain", { alone: chain.length === 1 }]}>
+                  {chain.map(([picture, name]) => <li><span><img src={icon(picture)} width="34" height="34" alt="" /></span><b>{name}</b>{note && <em class="note">{note}</em>}</li>)}
+                </ol>
+              )}
+              {values && <div class="values"><code>{values[0]}</code><i aria-hidden="true">→</i><span class="sr">became</span><code>{values[1]}</code></div>}
+              <a href={"#" + to} data-return={to} data-find={to === "maps" ? trace.endpoint : undefined}>{label} →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <small>The facts are what azdocs returned for Contoso. The wording is ours. Your assistant’s provider may receive the snapshot data it reads.</small>
+    </div>
+  </div>
+</section>
+<style>
+  .cli {
+    flex-direction: column;
+    text-align: center;
+    padding: clamp(1.25rem, 4vh, 2.75rem) 5%;
+    color: #f5f5f7;
+    --gray: #b8c5d3;
+    --blue: #72bcff;
+    background:
+      radial-gradient(ellipse 56% 50% at 50% 70%, #1260b880, transparent 74%),
+      #05080f;
+  }
+  .cli .copy {
+    width: auto;
+  }
+  .cli h2 {
+    font-size: min(6.2vw, 10vh, 5.75rem);
+  }
+  .cli .copy p {
+    max-width: 53.75rem;
+    margin: 1rem auto clamp(1.125rem, 4.4vh, 2.625rem);
+  }
+  .terminal {
+    width: min(100%, 62.5rem);
+    text-align: left;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: #0c1017f2;
+    box-shadow:
+      0 60px 130px -40px #000,
+      0 0 0 1px #ffffff2b;
+  }
+  .terminal-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 3.5rem;
+    padding: 0 1.25rem;
+    font-size: 0.875rem;
+    background: linear-gradient(#262b35, #1d2129);
+  }
+  .terminal-bar > i {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: #ff655c;
+    box-shadow:
+      20px 0 #ffbf42,
+      40px 0 #40c958;
+  }
+  .terminal-bar > div {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .terminal-bar [data-choice] {
+    min-width: 6.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5625rem;
+    color: #a9b6c8;
+    font-weight: 550;
+  }
+  .terminal-bar [data-choice]:hover {
+    color: white;
+    background: #ffffff12;
+  }
+  .terminal-bar [aria-pressed="true"] {
+    color: white;
+    background: #ffffff21;
+  }
+  .terminal-bar [data-replay] {
+    justify-self: end;
+    color: var(--blue);
+  }
+  .terminal > [aria-live] {
+    display: grid;
+  }
+  /* Kept in place while hidden, so the window is one size for all of them. */
+  .terminal article,
+  :global(.home) .terminal article[hidden] {
+    grid-area: 1 / 1;
+    display: block;
+    min-width: 0;
+  }
+  .terminal article[hidden] {
+    visibility: hidden;
+  }
+  .terminal article {
+    padding: clamp(1.25rem, 3.6vh, 2.125rem) clamp(1.125rem, 3vw, 2.375rem);
+    font: clamp(0.7813rem, min(1.12vw, 1.8vh), 1rem) / 1.7 var(--font-mono);
+    color: #c1d0e3;
+  }
+  .prompt {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.125rem;
+    color: white;
+    font-size: 1.12em;
+  }
+  .prompt code {
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
+  .prompt b,
+  .cursor,
+  .good {
+    color: #6ee7b7;
+  }
+  .warm {
+    color: #ffc07a;
+  }
+  .cool {
+    color: #7cc4ff;
+  }
+  .output {
+    container-type: inline-size;
+    letter-spacing: normal;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  /* A table is as wide as it was drawn, so its letters shrink until all of it shows.
+     On a phone they stop at a size that can be read, and the last columns fade out. */
+  .output.table {
+    white-space: pre;
+    overflow: clip;
+  }
+  .output.table .line {
+    font-size: clamp(0.625rem, calc(100cqi / var(--columns) / 0.625), 1em);
+    line-height: 1.42;
+  }
+  .cursor {
+    margin-top: 1rem;
+  }
+  .cursor span {
+    display: inline-block;
+    width: 0.56em;
+    height: 1.1em;
+    vertical-align: text-bottom;
+    background: currentColor;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.25rem;
+    width: min(100%, 62.5rem);
+    padding: 0.875rem 0.5rem 0;
+    font-size: 0.9375rem;
+  }
+  .foot a {
+    color: var(--blue);
+  }
+
+  .mcp {
+    justify-content: space-between;
+    gap: 5%;
+    padding: 2.25rem max(6%, (100% - 77.5rem) / 2);
+    background: #fbfcff;
+  }
+  .mcp .copy {
+    width: 40%;
+    max-width: 29.375rem;
+  }
+  .mcp h2 {
+    font-size: min(5.6vw, 10vh, 5.25rem);
+    white-space: nowrap;
+  }
+  .mcp .copy p {
+    margin: 1.25rem 0 1.625rem;
+  }
+  .guide {
+    display: block;
+    width: fit-content;
+    margin-top: 1.625rem;
+    color: var(--blue);
+  }
+  .conversation {
+    position: relative;
+    width: 53%;
+    max-width: 41.25rem;
+  }
+  /* A soft light behind the answer. */
+  .conversation::before {
+    content: "";
+    position: absolute;
+    inset: -16% -14%;
+    z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(from 210deg, #9ecbff, #b9a8ff, #ffc2e4, #ffd9ae, #a8e6ff, #9ecbff);
+    filter: blur(70px);
+    opacity: 0.62;
+  }
+  .question {
+    width: fit-content;
+    max-width: 88%;
+    margin: 0 0 1.25rem auto;
+    padding: 1.125rem 1.625rem;
+    border-radius: 1.75rem 1.75rem 0.4375rem 1.75rem;
+    background: linear-gradient(150deg, #0a6fe8, #0056c0);
+    color: white;
+    font-size: clamp(1.125rem, 1.5vw, 1.4375rem);
+    box-shadow: 0 18px 40px -16px #0060d08c;
+  }
+  .reply {
+    padding: clamp(1.375rem, 2.4vw, 2.125rem);
+    border-radius: 1.75rem 1.75rem 1.75rem 0.4375rem;
+    background: #ffffffe0;
+    backdrop-filter: blur(24px);
+    box-shadow:
+      0 40px 80px -36px #1b2d6b66,
+      inset 0 0 0 1px #fff;
+  }
+  .tool {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .tool img {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+  .tool code {
+    font: 600 0.875rem var(--font-mono);
+    color: #2f3b52;
+  }
+  .tool span {
+    margin-left: 0.375rem;
+    font-weight: 400;
+    color: #57627a;
+  }
+  .tool small {
+    margin-left: auto;
+    padding: 0.25rem 0.6875rem;
+    border-radius: 1.25rem;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    color: #0c6b45;
+    background: #e2f6ec;
+  }
+  .reply > p {
+    margin: 0.875rem 0 0;
+    color: #1d1d1f;
+    font-size: clamp(1.0625rem, 1.4vw, 1.3125rem);
+    text-wrap: pretty;
+  }
+  .reply > a {
+    display: inline-block;
+    margin-top: 1.25rem;
+    color: var(--blue);
+  }
+  .chain {
+    display: flex;
+    justify-content: space-between;
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+  }
+  .chain li {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    text-align: center;
+  }
+  .chain li + li::before {
+    content: "";
+    position: absolute;
+    top: 1.9375rem;
+    right: calc(50% + 2.5rem);
+    left: calc(-50% + 2.5rem);
+    height: 2px;
+    border-radius: 2px;
+    background: #7bb6ff;
+  }
+  .chain span {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 1.0625rem;
+    background: white;
+    box-shadow:
+      0 12px 26px -10px #1b3d7a59,
+      0 0 0 1px #0b2a5214;
+  }
+  .chain img {
+    width: 2.125rem;
+    height: 2.125rem;
+  }
+  .chain b {
+    max-width: 100%;
+    padding: 0 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 620;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .chain.alone li {
+    flex-direction: row;
+    gap: 1rem;
+  }
+  .chain.alone b {
+    font-size: 1.0625rem;
+  }
+  .note {
+    margin-left: auto;
+    padding: 0.375rem 0.875rem;
+    border-radius: 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ad1925;
+    background: #ffeceb;
+  }
+  .values {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.375rem;
+  }
+  .values code {
+    padding: 0.75rem 1.125rem;
+    border-radius: 0.875rem;
+    background: #eef3fb;
+    font: 600 clamp(0.9375rem, 1.4vw, 1.25rem) var(--font-mono);
+  }
+  .values code:last-child {
+    background: #ffe9dc;
+    color: #9a3a06;
+  }
+  .values i {
+    font-style: normal;
+    font-size: 1.375rem;
+    color: var(--gray);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .conversation > small {
+    color: #45454c;
+    margin: 1.375rem 0.5rem 0;
+    max-width: 62ch;
+  }
+  @media (max-width: 900px) {
+    .cli {
+      padding: 1.625rem 5%;
+    }
+    .cli h2,
+    .mcp h2 {
+      font-size: min(10.5vw, 3.75rem);
+    }
+    .cli .copy p {
+      font-size: 1rem;
+      margin: 0.75rem auto 1.25rem;
+    }
+    .terminal-bar {
+      padding: 0 0.75rem;
+      height: 3.125rem;
+      grid-template-columns: auto 1fr auto;
+      gap: 2.125rem;
+    }
+    .terminal-bar > i {
+      width: 0.5rem;
+      height: 0.5rem;
+      box-shadow:
+        13px 0 #ffbf42,
+        26px 0 #40c958;
+    }
+    .terminal-bar [data-choice] {
+      min-width: 0;
+      padding: 0.4375rem 0.625rem;
+      font-size: 0.8125rem;
+    }
+    .terminal-bar [data-replay] {
+      display: none;
+    }
+    :global(.home) .terminal article[hidden] {
+      display: none;
+    }
+    .terminal > [aria-live] {
+      min-height: 20.625rem;
+      align-items: start;
+    }
+    .foot {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.875rem;
+    }
+    .mcp {
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.125rem;
+      padding: 1rem 6%;
+      text-align: center;
+    }
+    .mcp .copy {
+      width: 100%;
+    }
+    .mcp .copy p {
+      font-size: 1rem;
+      margin: 0.625rem auto 0.75rem;
+    }
+    .mcp .switch button {
+      padding: 0.5625rem 0.875rem;
+      font-size: 0.875rem;
+    }
+    .guide {
+      margin: 0.625rem auto 0;
+      font-size: 0.875rem;
+    }
+    .conversation {
+      width: 100%;
+      text-align: left;
+    }
+    .question {
+      margin-bottom: 0.875rem;
+      padding: 0.8125rem 1.125rem;
+      font-size: 1rem;
+    }
+    .reply {
+      padding: 1.125rem;
+    }
+    .tool span {
+      display: none;
+    }
+    .reply > p {
+      font-size: 0.9688rem;
+      margin-top: 0.625rem;
+    }
+    .reply > a {
+      margin-top: 0.75rem;
+      font-size: 0.9375rem;
+    }
+    .chain {
+      margin-top: 0.875rem;
+    }
+    .chain span {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.8125rem;
+    }
+    .chain img {
+      width: 1.625rem;
+      height: 1.625rem;
+    }
+    .chain li + li::before {
+      top: 1.4375rem;
+      right: calc(50% + 1.875rem);
+      left: calc(-50% + 1.875rem);
+    }
+    .chain b {
+      font-size: 0.6875rem;
+    }
+    .chain.alone b {
+      font-size: 0.875rem;
+    }
+    .values {
+      margin-top: 0.875rem;
+      gap: 0.625rem;
+    }
+    .conversation > small {
+      margin-top: 0.875rem;
+      font-size: 0.75rem;
+    }
+  }
+  @media (max-width: 640px) {
+    .output.table {
+      mask-image: linear-gradient(90deg, #000 72%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .terminal-bar [data-replay] {
+      visibility: hidden;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cursor span {
+      animation: blink 1.15s steps(1) infinite;
+    }
+    .question {
+      animation: say 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .reply {
+      animation: say 0.5s 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .crossing .terminal {
+      will-change: transform;
+      transform-origin: 50% 0;
+      transform: perspective(93.75rem) translateY(calc(var(--early) * 26vh))
+        rotateX(calc(var(--early) * 22deg)) scale(calc(1 + var(--depart) * 0.16));
+    }
+    .crossing .foot {
+      opacity: var(--detail);
+    }
+    .crossing .conversation {
+      transform: translateY(calc(var(--late) * 12vh));
+      opacity: var(--detail);
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes say {
+    from {
+      opacity: 0;
+      transform: translateY(1.125rem) scale(0.97);
+    }
+  }
+</style>
