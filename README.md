@@ -1,6 +1,16 @@
+<div align="center">
+
+<a href="https://azdocs.cloud"><img src="public/social/readme.png" alt="azdocs: your Azure estate, in plain sight" width="100%"></a>
+
 # azdocs.cloud
 
-The Astro site for [azdocs.cloud](https://azdocs.cloud).
+The website for [azdocs](https://github.com/russmckendrick/azdocs), built with Astro.
+
+[Visit the site](https://azdocs.cloud) ·
+[Documentation](https://azdocs.cloud/docs/) ·
+[Download azdocs](https://github.com/russmckendrick/azdocs/releases/latest)
+
+</div>
 
 ## Development
 
@@ -57,6 +67,16 @@ in place.
 
 `node scripts/check-showcase.mjs` compares each file with the manifest written by
 the export. Add an address to check a deployed site.
+
+## Banners
+
+`public/social/` holds the link preview and the banners for GitHub, X, LinkedIn and
+square posts. They are drawn from the brand marks in `../azdocs/docs/marks` and the
+Contoso overview. After either changes, run `pnpm export:contoso`, then
+`node scripts/build-banners.mjs` (it needs Google Chrome).
+
+GitHub's social preview has no API: upload `public/social/github-*.png` under each
+repository's **Settings › General › Social preview**.
 
 ## Homepage and documentation
 
