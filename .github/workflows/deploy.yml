@@ -22,8 +22,7 @@ env:
 jobs:
   build:
     name: "🏗️ Build current product and site"
-    # The export photographs the desktop app, which needs a Mac with a screen.
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - name: "📥 Check out site"
         uses: actions/checkout@v7
@@ -36,8 +35,6 @@ jobs:
           repository: russmckendrick/azdocs
           ref: ${{ env.AZDOCS_REF }}
           path: azdocs
-          # The sample is dated by the last commit that could change it.
-          fetch-depth: 0
 
       - name: "📦 Set up pnpm"
         uses: pnpm/action-setup@v6
@@ -55,41 +52,20 @@ jobs:
         working-directory: site
         run: pnpm install --frozen-lockfile
 
-      - name: "🔑 Work out what the sample is made from"
-        id: sample
+      # Exported and photographed on a Mac: see scripts/publish-contoso.mjs.
+      - name: "📥 Fetch the Contoso export"
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download contoso-export --repo "$GITHUB_REPOSITORY" --pattern contoso.tar.gz
+          tar -xzf contoso.tar.gz
+
+      - name: "🏗️ Build the site"
         working-directory: site
         env:
           AZDOCS_SOURCE: ${{ github.workspace }}/azdocs
-        run: echo "key=$(node scripts/export-contoso.mjs --key)" >> "$GITHUB_OUTPUT"
-
-      - name: "♻️ Reuse the last export of the same sample"
-        id: export
-        uses: actions/cache@v6
-        with:
-          path: |
-            site/public/contoso
-            site/src/generated
-          key: contoso-${{ steps.sample.outputs.key }}
-
-      - name: "🦀 Set up Rust"
-        if: steps.export.outputs.cache-hit != 'true'
-        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-
-      - name: "⚡ Restore Rust cache"
-        if: steps.export.outputs.cache-hit != 'true'
-        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
-        with:
-          workspaces: "azdocs -> target/website"
-
-      - name: "🖥️ Make the screen big enough to photograph"
-        if: steps.export.outputs.cache-hit != 'true'
-        working-directory: site
-        run: swift scripts/ci-display.swift
-
-      - name: "🏗️ Export Contoso and build the site"
-        working-directory: site
-        env:
-          AZDOCS_SOURCE: ${{ github.workspace }}/azdocs
+          CONTOSO_PREBUILT: "1"
         run: pnpm build
 
       - name: "📤 Save static site"

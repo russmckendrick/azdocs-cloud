@@ -18,6 +18,7 @@
     "refresh:exports": "node scripts/refresh-product-exports.mjs",
     "check:exports": "node scripts/check-product-exports.mjs",
     "export:contoso": "node scripts/export-contoso.mjs",
+    "publish:contoso": "node scripts/publish-contoso.mjs",
     "prepare:site": "pnpm export:contoso && node scripts/sync-azdocs.mjs && node scripts/check-showcase.mjs",
     "dev": "pnpm prepare:site && astro dev",
     "build": "pnpm prepare:site && astro check && astro build",

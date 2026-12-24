@@ -132,6 +132,11 @@ async function readCode(folder, printed) {
 
 async function main() {
   const manifestFile = path.join(published, "manifest.json");
+  // The build on GitHub uses the export uploaded by publish-contoso.mjs as it is.
+  if (process.env.CONTOSO_PREBUILT && !process.argv.includes("--key")) {
+    const { version, commit } = JSON.parse(await readFile(manifestFile, "utf8"));
+    return console.log(`Using the uploaded Contoso export (azdocs ${version}, ${commit}).`);
+  }
   if (!(await exists(path.join(source, "desktop/gpui/examples/network.rs"))))
     throw new Error(
       `The sample exports need an azdocs checkout that has desktop/gpui/examples/network.rs. ${source} does not. Set AZDOCS_SOURCE.`,

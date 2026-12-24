@@ -68,6 +68,25 @@ in place.
 `node scripts/check-showcase.mjs` compares each file with the manifest written by
 the export. Add an address to check a deployed site.
 
+## Publishing the export
+
+GitHub builds the site but does not export Contoso: its Macs have no Retina screen,
+and the app folds panels away on their small one. Export here and upload instead:
+
+```sh
+pnpm publish:contoso
+```
+
+It goes to the `contoso-export` release of this repository. To have every push do it,
+turn the hook on once in each clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+After releasing azdocs, check out the release in `../azdocs`, run the command, then
+run the **Build and deploy** workflow.
+
 ## Banners
 
 `public/social/` holds the link preview and the banners for GitHub, X, LinkedIn and
