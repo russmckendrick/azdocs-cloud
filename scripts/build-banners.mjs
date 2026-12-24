@@ -20,15 +20,15 @@ const app = await data(shot, "image/png");
 // wide: words beside the app. stacked: words above it.
 const banners = [
   { name: "og", width: 1200, height: 630, layout: "wide" },
-  { name: "github-azdocs", width: 1280, height: 640, layout: "wide", address: "github.com/russmckendrick/azdocs" },
-  { name: "github-azdocs-cloud", width: 1280, height: 640, layout: "wide", address: "The website for azdocs" },
+  { name: "github-azdocs", width: 1280, height: 640, layout: "wide" },
+  { name: "github-azdocs-cloud", width: 1280, height: 640, layout: "wide" },
   { name: "readme", width: 1280, height: 420, layout: "wide" },
   { name: "x-header", width: 1500, height: 500, layout: "wide" },
   { name: "linkedin", width: 1584, height: 396, layout: "wide" },
   { name: "square", width: 1080, height: 1080, layout: "stacked" },
 ];
 
-const page = ({ width, height, layout, address = "azdocs.cloud" }) => {
+const page = ({ width, height, layout }) => {
   // Everything scales with the shorter side, so one design fits every shape.
   const unit = layout === "stacked" ? width / 1080 : Math.min(width / 1200, height / 560);
   const px = (n) => `${Math.round(n * unit)}px`;
@@ -52,7 +52,7 @@ const page = ({ width, height, layout, address = "azdocs.cloud" }) => {
   <img class="app" src="${app}" alt="">
   <div class="words"><img src="${lockup}" alt="">
     <h1>Your Azure estate.<em>In plain sight.</em></h1>
-    <p>${address}</p></div>`;
+    <p>azdocs.cloud</p></div>`;
 };
 
 const work = await mkdtemp(path.join(tmpdir(), "azdocs-banners-"));
