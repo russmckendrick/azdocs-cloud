@@ -1,0 +1,719 @@
+/* Lengths on this page are in rem, so all of it grows with a large window. It never goes
+   below the size the visitor has chosen for text. */
+html:has(.home) {
+  font-size: clamp(100%, min(1.04vw, 1.72vh), 200%);
+  --header-height: 4.25rem;
+  --max-width: 77.5rem;
+  color-scheme: light;
+  scroll-behavior: auto;
+  scrollbar-color: #ffffff52 #05080f;
+  --mast-height: var(--header-height);
+  scroll-snap-type: y mandatory;
+}
+/* Whole pixels, so that every section starts on one. Safari can snap to the wrong section
+   when they do not. */
+@supports (height: round(1px, 1px)) {
+  html:has(.home) {
+    --header-height: round(4.25rem, 1px);
+  }
+}
+html.day:has(.home) {
+  scrollbar-color: #a9adb5 #fff;
+}
+.home {
+  --blue: #0060bf;
+  --gray: #56565c;
+  background: white;
+  color: #1d1d1f;
+  font:
+    500 1rem/1.42 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.home::before {
+  display: none;
+}
+.home [hidden] {
+  display: none;
+}
+.home :focus-visible {
+  outline: 3px solid #0071e3;
+  outline-offset: 3px;
+}
+:where(.home) :is(a, button):where(main *) {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    color 0.16s,
+    background 0.16s,
+    transform 0.16s;
+}
+:where(.home) button:where(main *) {
+  border: 0;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+}
+:where(.home) :is(a, button):where(main *):hover,
+:where(.home) em {
+  color: var(--blue);
+  font-style: normal;
+}
+:where(.home) footer {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.3vw, 2.25rem);
+  margin: auto;
+  width: min(90%, 75rem);
+  height: 4.25rem;
+  font-size: 0.875rem;
+}
+:where(.home) footer a:first-child {
+  margin-right: auto;
+}
+:where(.home) .primary {
+  display: inline-block;
+  color: white;
+  background: #006ad6;
+  padding: 0.5625rem 1.1875rem;
+  border-radius: 2.5rem;
+}
+:where(.home) .primary:hover {
+  background: #005fbd;
+  color: white;
+}
+.home main {
+  padding-top: var(--header-height);
+}
+.progress {
+  background: #0071e3;
+  position: absolute;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.home section {
+  position: relative;
+  outline: none;
+  scroll-snap-align: start;
+  /* Not scroll-padding on the root: Safari measures its rem as 16px whatever the root's
+     font size, which stops every section behind the header on a large window. */
+  scroll-margin-top: var(--mast-height);
+  scroll-snap-stop: always;
+}
+:where(.home) .panel {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: calc(100dvh - var(--mast-height));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.product {
+  flex-direction: column;
+}
+:where(.home) :is(h1, h2, h3, p, dl, dd) {
+  margin: 0;
+}
+:where(.home) :is(h1, h2) {
+  font-size: clamp(3.375rem, 6.55vw, 6.625rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: 710;
+}
+:where(.home) p {
+  font-size: clamp(1.125rem, 1.55vw, 1.4rem);
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+  color: var(--gray);
+  margin: 1.5rem 0 2rem;
+  text-wrap: balance;
+}
+.product {
+  text-align: center;
+  padding: clamp(2.25rem, 6vh, 5rem) 0 4.25rem;
+}
+.home :is(.product) > p {
+  margin-inline: auto;
+  max-width: min(90%, 42.5rem);
+}
+.tour {
+  width: min(84%, 70rem);
+  margin: 0 auto;
+}
+.switch {
+  display: inline-flex;
+  background: #1414280d;
+  border-radius: 2.5rem;
+  padding: 0.25rem;
+  font-size: 0.875rem;
+}
+.switch button {
+  border-radius: 2.25rem;
+  padding: 0.5625rem 1.125rem;
+}
+.switch button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 5px #0002;
+}
+.window {
+  position: relative;
+  margin-top: 1.875rem;
+  border-radius: 1.2vw;
+  box-shadow:
+    0 28px 58px -14px #041d4a40,
+    0 2px 6px #0002,
+    0 0 0 1px #0001;
+}
+.window a {
+  display: block;
+  cursor: zoom-in;
+  border-radius: inherit;
+}
+.window img {
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+.window span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.5rem;
+  color: white;
+  background: #24242acc;
+  border-radius: 50%;
+}
+.caption {
+  font-size: 1.0625rem;
+  margin: 2.75rem auto 0;
+  min-height: 3em;
+  text-wrap: balance;
+}
+.regions {
+  display: flex;
+  align-items: center;
+
+  padding: 2.25rem max(6%, (100% - 74.375rem)/2);
+}
+.regions {
+  background: #000;
+  color: #f5f5f7;
+  --gray: #bec5d0;
+  --blue: #6ab2ff;
+}
+.copy {
+  width: 46%;
+}
+.regions h2 {
+  font-size: min(6.1vw, 5.875rem);
+}
+.copy p {
+  max-width: min(34vw, 28.125rem);
+  text-wrap: pretty;
+}
+.regions .copy {
+  pointer-events: none;
+  position: relative;
+}
+.regions .copy :is(a, button) {
+  pointer-events: auto;
+}
+.planet {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.planet:active {
+  cursor: grabbing;
+}
+.planet canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.planet.plain canvas:first-child {
+  visibility: hidden;
+}
+.home .planet button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  color: #dcebff;
+  opacity: 0;
+  /* Placed on every frame, so easing it would leave the name behind its place. */
+  transition: none;
+}
+.planet button span {
+  position: absolute;
+  top: -1.0625rem;
+  left: 0.875rem;
+  height: 2.125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.875rem;
+  border-radius: 1.25rem;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: #07132bb8;
+  transition: background 0.3s, color 0.3s, box-shadow 0.3s, opacity 0.3s;
+}
+.planet button.crowded span {
+  opacity: 0;
+}
+.planet button.left span {
+  left: auto;
+  right: 0.875rem;
+  flex-direction: row-reverse;
+}
+.planet button b {
+  font-weight: 500;
+  color: #9ec4ee;
+}
+.planet button:hover span {
+  background: #ffffff24;
+}
+.planet button[aria-pressed="true"] span {
+  color: #06101f;
+  background: #f4f9ff;
+  box-shadow: 0 10px 34px #0008;
+}
+.planet button[aria-pressed="true"] b {
+  color: #0060bf;
+}
+.region-now {
+  margin-top: clamp(1.25rem, 5vh, 2.875rem);
+}
+.region-now strong {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  letter-spacing: -0.02em;
+  font-weight: 620;
+}
+.region-now [data-total] {
+  font-size: clamp(3.375rem, 5.4vw, 5.25rem);
+  line-height: 1;
+  font-weight: 680;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.region-now [data-peers] {
+  display: block;
+  margin-top: 0.5rem;
+  min-height: 1.4em;
+  color: var(--gray);
+}
+.region-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+}
+.region-picker button,
+dialog button {
+  font-size: 1.25rem;
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 50%;
+  background: #ffffff21;
+}
+.region-picker button:hover {
+  color: white;
+  background: #ffffff3d;
+}
+.open-region {
+  color: var(--blue) !important;
+  margin-left: 0.75rem;
+}
+:where(.home) small {
+  color: var(--gray);
+  font-size: 0.875rem;
+  display: block;
+}
+:where(.home) h3 {
+  font-size: 1.625rem;
+  letter-spacing: -0.028em;
+}
+:where(.home) footer {
+  border-top: 1px solid #0002;
+  color: var(--gray);
+  height: auto;
+  flex-wrap: wrap;
+  margin-top: clamp(1.25rem, 4vh, 3.375rem);
+  padding: 1.125rem 0;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.home dialog {
+  border: none;
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  color: #1d1d1f;
+  background: #fff;
+  box-shadow: 0 18px 60px #0003;
+  max-width: 95vw;
+}
+.home dialog::backdrop {
+  background: #070e1b99;
+  backdrop-filter: blur(12px);
+}
+.home dialog button {
+  background: #f5f5f7;
+}
+#shortcuts {
+  width: 28.125rem;
+}
+#shortcuts form {
+  float: right;
+}
+#shortcuts dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1rem 0.5rem;
+  margin-top: 2rem;
+  font-size: 0.875rem;
+}
+#shortcuts dd {
+  text-align: right;
+}
+kbd {
+  font: 0.8125rem var(--font-mono);
+  background: #f5f5f7;
+  border-radius: 0.375rem;
+  padding: 3px 0.375rem;
+}
+#preview {
+  padding: 0.5rem;
+}
+#preview > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+}
+#preview form {
+  margin-left: auto;
+}
+.pan {
+  overflow: auto;
+}
+.pan img {
+  width: clamp(58.75rem, 90vw, 132vh);
+  border-radius: 0.75rem;
+}
+@media (max-width: 900px) {
+  .regions {
+    flex-direction: column;
+    text-align: center;
+    padding: 2.25rem 5%;
+  }
+  .copy,
+  .copy p {
+    width: 100%;
+    max-width: 33.125rem;
+    margin-inline: auto;
+  }
+  .home h1,
+.regions h2 {
+    font-size: min(9.5vw, 4.5rem);
+  }
+  .region-picker {
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+  .tour {
+    width: 95%;
+  }
+  .switch {
+    font-size: clamp(0.6875rem, 2.9vw, 0.875rem);
+  }
+  .switch button {
+    padding: 0.6875rem 1.4vw;
+  }
+  .window {
+    margin-top: 1.375rem;
+  }
+  .window span {
+    width: 2rem;
+    height: 2rem;
+    right: 0.375rem;
+    bottom: 0.375rem;
+  }
+  .caption {
+    margin: 2.25rem auto 0;
+    max-width: 90%;
+    font-size: 1rem;
+  }
+
+  :where(.home) footer {
+    font-size: 0.8125rem;
+  }
+}
+@media (max-width: 480px) {
+  .switch button {
+    padding-inline: 1.1vw;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0.65;
+  }
+}
+.caption small {
+  margin-bottom: 0.375rem;
+}
+@media (min-width: 901px) {
+  .product {
+    padding: 1rem 0;
+  }
+  .product h1 {
+    font-size: min(5.25vw, 8.2vh, 5.75rem);
+  }
+  .product h1 em {
+    margin-left: 0.1em;
+  }
+  .product h1 br {
+    display: none;
+  }
+  .home .product > p {
+    margin: 0.75rem auto 1.125rem;
+    max-width: 94%;
+    font-size: clamp(1.0625rem, 2.25vh, 1.5rem);
+  }
+
+  .window {
+    margin-top: 1.125rem;
+  }
+  .caption {
+    width: min(90vw, 60rem);
+    position: relative;
+    left: 50%;
+    translate: -50% 0;
+    margin: 1.125rem 0 0;
+    font-size: 0.9375rem;
+    min-height: 0;
+  }
+  .caption small {
+    display: inline;
+    margin-right: 0.625rem;
+  }
+  .home .regions {
+    justify-content: flex-start;
+  }
+  .regions h2 {
+    font-size: min(6.1vw, 10vh, 5.875rem);
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .copy p {
+    margin-block: 0.75rem;
+  }
+  :where(.home) footer {
+    margin-top: 1.125rem;
+    padding-block: 0.75rem;
+  }
+}
+@media (max-width: 900px) {
+  .copy p {
+    margin: 1rem auto;
+    font-size: 1rem;
+  }
+  :where(.home) footer {
+    gap: 0.75rem;
+    justify-content: center;
+    width: 100%;
+    font-size: 0.75rem;
+    margin-top: 1rem;
+    padding: 0.75rem 0;
+  }
+  :where(.home) footer a:first-child {
+    margin-right: 0;
+  }
+  .home .regions {
+    justify-content: flex-start;
+    padding-top: 1.625rem;
+  }
+  .regions .copy {
+    padding: 0;
+  }
+  .region-now {
+    margin-top: 0;
+  }
+  .region-now strong {
+    justify-content: center;
+    gap: 0.5625rem;
+    font-size: 1.25rem;
+  }
+  .region-now [data-total] {
+    font-size: 2.375rem;
+  }
+  .region-now [data-peers] {
+    font-size: 0.875rem;
+    margin-top: 0;
+  }
+  .region-picker {
+    margin-top: 0.625rem;
+  }
+}
+
+/* Reserve a narrow hit area while keeping only the dots visible. */
+.rail {
+  position: fixed;
+  right: clamp(0.375rem, 1.35vw, 2rem);
+  top: calc(50% + 2.125rem);
+  transform: translateY(-50%);
+  z-index: 8;
+  display: grid;
+  color: #34343d;
+}
+.rail.dark {
+  color: white;
+  border-radius: 1.25rem;
+  background: #060b1359;
+  backdrop-filter: blur(8px);
+}
+.rail a {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 2.5rem;
+}
+.rail a::before {
+  content: "";
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.42;
+  box-shadow: 0 0 0 1px #ffffff50;
+  transition:
+    transform 0.28s,
+    opacity 0.28s,
+    box-shadow 0.28s;
+}
+.rail a[aria-current]::before {
+  opacity: 1;
+  transform: scale(1.18);
+  box-shadow: none;
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+  background: var(--blue);
+}
+.rail.dark a[aria-current]::before {
+  background: white;
+}
+.home .rail a:hover {
+  color: inherit;
+}
+.rail a:hover::before {
+  opacity: 1;
+}
+.rail span {
+  pointer-events: none;
+  position: absolute;
+  right: calc(100% + 0.375rem);
+  padding: 0.375rem 0.75rem;
+  border-radius: 1.25rem;
+  background: #1d1d20;
+  color: white;
+  opacity: 0;
+  transform: translateX(0.375rem);
+  font-size: 0.8125rem;
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+.rail.dark span {
+  background: white;
+  color: #1d1d20;
+}
+.rail a:is(:focus-visible, :hover) span {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 900px) {
+  .rail {
+    right: 0;
+  }
+  .rail a {
+    width: 1.5rem;
+    height: 1.75rem;
+  }
+  .rail a::before {
+    width: 0.3125rem;
+    height: 0.3125rem;
+    box-shadow: 0 0 0 1px #fff;
+  }
+  .rail {
+    background: #ffffff96;
+    border-radius: 1.125rem;
+    backdrop-filter: blur(10px);
+  }
+  .rail.dark {
+    background: #10182999;
+  }
+
+  .product .switch {
+    max-width: 100%;
+  }
+  .product .switch button {
+    padding-inline: 1vw;
+  }
+}
+html.story-moving:has(.home) {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+@media (max-width: 760px) {
+  .rail a:hover:not(:focus-visible) span {
+    opacity: 0;
+  }
+}
+@media (max-height: 480px) {
+  .rail a {
+    height: calc((100dvh - 5rem) / 12);
+  }
+}
+/* On a phone the dots would sit on the cards. The line under the header shows how
+   far along the page is, and its menu lists the sections. */
+@media (max-width: 640px) {
+  .rail {
+    display: none;
+  }
+}
+/* On a narrow screen these sit over the top of the globe. */
+@media (max-width: 900px) {
+  .region-picker :is(button, a) {
+    background: #0b1a35e6;
+  }
+  .open-region {
+    padding: 0.625rem 1.125rem;
+    border-radius: 1.5rem;
+  }
+}

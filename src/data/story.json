@@ -1,0 +1,170 @@
+{
+  "examples": [
+    {
+      "tab": "SSH",
+      "change": "SSH rule",
+      "icon": "network-security-group",
+      "resource": "nsg-build-dev-uks-001",
+      "check": "nsg_management_ports_open",
+      "title": "SSH is open to the internet",
+      "explanation": "An inbound rule lets any address reach this port. The development build agents are behind it.",
+      "evidence": {
+        "Rule": "ruleName",
+        "Port": "port"
+      },
+      "field": "sourceAddressPrefix",
+      "values": [
+        "10.10.0.128/26",
+        "*"
+      ],
+      "states": [
+        "One private range",
+        "Any address"
+      ],
+      "effects": [
+        "Only a small range inside Contoso’s own network could reach the port.",
+        "Somebody opened the rule to every address, so anyone on the internet can try to sign in."
+      ],
+      "label": "Source address"
+    },
+    {
+      "tab": "Backup",
+      "change": "VM size",
+      "icon": "virtual-machine",
+      "resource": "vm-erp-prod-uks-002",
+      "check": "backup_job_failures",
+      "title": "The last backup failed",
+      "explanation": "Azure Backup recorded a failed job for this ERP server. Check it before you rely on a restore.",
+      "evidence": {
+        "Check": "check"
+      },
+      "field": "vmSize",
+      "values": [
+        "Standard_E4s_v5",
+        "Standard_E8s_v5"
+      ],
+      "states": [
+        "4 virtual CPUs",
+        "8 virtual CPUs"
+      ],
+      "effects": [
+        "The server ran on the four-core size.",
+        "It moved to the next size up. The backup failure appeared in the same snapshot."
+      ],
+      "label": "VM size"
+    },
+    {
+      "tab": "Storage",
+      "change": "Storage copies",
+      "icon": "storage-account",
+      "resource": "stfactoryprodsea001",
+      "check": "storage_local_redundancy",
+      "title": "Storage is kept in one place",
+      "explanation": "Every copy of the factory’s data is in a single datacentre.",
+      "evidence": {
+        "Redundancy": "skuName"
+      },
+      "field": "sku.name",
+      "values": [
+        "Standard_GRS",
+        "Standard_LRS"
+      ],
+      "states": [
+        "Copied to a second region",
+        "One datacentre"
+      ],
+      "effects": [
+        "Geo-redundant storage kept a second copy in another region.",
+        "Someone chose locally redundant storage, so a problem at one site affects every copy."
+      ],
+      "label": "Redundancy"
+    }
+  ],
+  "estateView": [
+    "EUR Sales Production",
+    "rg-web-prod-uks-001",
+    "app-web-prod-uks-001"
+  ],
+  "trace": "pep-sql-web-prod-uks-001",
+  "code": {
+    "group": "rg_web_prod_uks_001"
+  },
+  "relationships": {
+    "NIC in subnet": "in network",
+    "in VNet": "in network",
+    "NSG attached": "filtered by",
+    "DNS linked": "DNS for"
+  },
+  "journey": [
+    {
+      "name": "The web store",
+      "resource": "app-web-prod-uks-001",
+      "relies": [
+        "runs on",
+        "uses identity",
+        "NIC in subnet"
+      ],
+      "text": "Start with one app. See the plan it runs on, the identity it signs in with and the network it joins."
+    },
+    {
+      "name": "The way to its data",
+      "route": [
+        "app-web-prod-uks-001",
+        "vnet-web-prod-uks-001",
+        "pep-sql-web-prod-uks-001",
+        "sql-web-prod-uks-001",
+        "sqldb-orders-prod-uks-001"
+      ],
+      "text": "From the store to its orders database, across a private network. Five resources, in the order they connect."
+    },
+    {
+      "name": "The hub",
+      "resource": "vnet-hub-prod-uks-001",
+      "relies": [
+        "peered with",
+        "DNS linked"
+      ],
+      "text": "One network joins the rest together. Check what depends on it before you change it."
+    },
+    {
+      "name": "The whole estate",
+      "resource": null,
+      "text": "{connected} connected resources and {links} connections, all read from one snapshot."
+    }
+  ],
+  "reports": {
+    "infrastructure-report": {
+      "name": "Infrastructure",
+      "text": "What you run and how it connects.",
+      "pages": [
+        "Infrastructure At a glance",
+        "Infrastructure Networks",
+        "rg-containers-prod-uks-001",
+        "Infrastructure Compute, storage",
+        "rg-web-prod-uks-001"
+      ]
+    },
+    "full-report": {
+      "name": "Full report",
+      "text": "Both together, with every resource listed.",
+      "pages": [
+        "Summary The estate on one page",
+        "Infrastructure What is deployed",
+        "Infrastructure At a glance",
+        "Findings What needs attention",
+        "Findings Fix these first"
+      ]
+    },
+    "findings-report": {
+      "name": "Findings",
+      "text": "What to fix, and in what order.",
+      "pages": [
+        "Findings Fix these first",
+        "Findings Security posture",
+        "Findings Every check",
+        "Findings High severity",
+        "Rules that allow the whole internet"
+      ]
+    }
+  }
+}

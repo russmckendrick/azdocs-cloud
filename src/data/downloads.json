@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Word",
+    "icon": "W",
+    "file": "contoso-report.docx",
+    "description": "Full estate report"
+  },
+  {
+    "name": "PowerPoint",
+    "icon": "P",
+    "file": "contoso-summary.pptx",
+    "description": "Estate summary slides"
+  },
+  {
+    "name": "Excel",
+    "icon": "X",
+    "file": "contoso-inventory.xlsx",
+    "description": "Inventory and findings workbook"
+  },
+  {
+    "name": "draw.io",
+    "icon": "",
+    "file": "contoso-architecture.drawio",
+    "description": "Editable architecture diagrams"
+  }
+]

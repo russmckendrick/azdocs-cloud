@@ -1,0 +1,305 @@
+---
+import { dayMonth, examples, newest, previous } from "../lib/contoso";
+const since = newest.since!;
+/** Splits a value into what stayed the same and what did not. */
+function marked(value: string, other: string) {
+  let start = 0;
+  while (start < value.length && value[start] === other[start]) start++;
+  let end = 0;
+  while (end < value.length - start && end < other.length - start && value.at(-1 - end) === other.at(-1 - end)) end++;
+  return [value.slice(0, start), value.slice(start, value.length - end), value.slice(value.length - end)];
+}
+const longest = Math.max(...examples.flatMap(({ before, after }) => [before.length, after.length]));
+---
+<section id="changes" tabindex="-1" aria-labelledby="changes-title">
+  <div class="panel changes">
+    <div class="copy">
+      <h2 id="changes-title">See what <em>changed.</em></h2>
+      <p>Between {dayMonth(previous.collected)} and {dayMonth(newest.collected)}, {since.added} of Contoso’s resources were added, {since.removed} were removed and {since.changed} were changed. Here are three of them.</p>
+      <div class="switch" role="group" aria-label="Example change">
+        {examples.map(({ change }, i) => <button data-example={i} aria-pressed={i === 0} tabindex={i ? -1 : 0}>{change}</button>)}
+      </div>
+    </div>
+    <div class="stage" aria-live="polite" style={`--longest:${longest}`}>
+      {examples.map((item, i) => (
+        <article data-comparison hidden={i !== 0}>
+          {[item.before, item.after].map((value, side) => {
+            const [head, middle, tail] = marked(value, side ? item.before : item.after);
+            return (
+              <div class:list={["side", side ? "after" : "before"]}>
+                <time>{dayMonth([previous, newest][side].collected)}</time>
+                <div class="value"><code class:list={{ sign: value.length === 1 }}>{head}<mark>{middle}</mark>{tail}</code></div>
+                <strong>{item.states[side]}</strong>
+                <p>{item.effects[side]}</p>
+              </div>
+            );
+          })}
+          <div class="joint">
+            <i aria-hidden="true"></i>
+            <span><img src={"/azure-icons/" + item.icon + ".svg"} alt="" width="52" height="52" /></span>
+            <b>{item.resource}</b><small>{item.label}</small>
+          </div>
+        </article>
+      ))}
+    </div>
+    <a class="guide" href="/docs/usage/snapshots/#diffing-estates-over-time">Compare snapshots in azdocs →</a>
+  </div>
+</section>
+<style>
+  .changes {
+    flex-direction: column;
+    text-align: center;
+    padding: clamp(1.25rem, 4vh, 2.75rem) max(5%, (100% - 77.5rem) / 2);
+    color: #f5f5f7;
+    --gray: #b9c3d4;
+    --blue: #7bc3ff;
+    background:
+      radial-gradient(ellipse 46% 60% at 80% 62%, #c2410c3d, transparent 74%),
+      radial-gradient(ellipse 46% 60% at 20% 62%, #0b62d64d, transparent 74%),
+      #06080e;
+  }
+  .copy {
+    width: auto;
+  }
+  h2 {
+    font-size: min(6.2vw, 10vh, 5.75rem);
+  }
+  .copy p {
+    max-width: 45rem;
+    margin: 1rem auto 1.375rem;
+  }
+  .switch {
+    background: #ffffff17;
+  }
+  .switch [aria-pressed="true"] {
+    color: #161920;
+  }
+  .stage {
+    width: 100%;
+    margin: clamp(1.375rem, 5vh, 3.25rem) 0 clamp(1rem, 3.4vh, 2.125rem);
+  }
+  article {
+    display: grid;
+    grid-template-columns: 1fr minmax(13.125rem, 0.42fr) 1fr;
+    align-items: stretch;
+  }
+  .side {
+    container-type: inline-size;
+    padding: clamp(1.25rem, 3.6vh, 2.25rem) clamp(1.25rem, 2.4vw, 2.375rem);
+    border-radius: 1.75rem;
+    text-align: left;
+    grid-row: 1;
+    background: linear-gradient(160deg, #ffffff1c, #ffffff08);
+    box-shadow: inset 0 0 0 1px #ffffff1f;
+  }
+  .before {
+    grid-column: 1;
+  }
+  .after {
+    grid-column: 3;
+    background: linear-gradient(160deg, #ff8a4c38, #ff8a4c0f);
+    box-shadow:
+      inset 0 0 0 1px #ffab7a59,
+      0 30px 90px -30px #ff6a2166;
+  }
+  time {
+    font-size: 0.9375rem;
+    color: var(--gray);
+  }
+  .value {
+    display: flex;
+    align-items: center;
+    height: clamp(3.625rem, 11vh, 6.5rem);
+  }
+  code {
+    font: 600 min(3.25rem, calc(100cqi / var(--longest) / 0.61)) / 1 var(--font-mono);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  /* One character carries the whole change, so it gets the room. */
+  .sign {
+    font-size: 7.625rem;
+    line-height: 0.6;
+    translate: -0.06em -0.08em;
+  }
+  mark {
+    background: none;
+    color: #7fc4ff;
+  }
+  .after mark {
+    color: #ffb187;
+  }
+  .side strong {
+    font-size: clamp(1.25rem, 1.8vw, 1.6875rem);
+    letter-spacing: -0.025em;
+    font-weight: 650;
+  }
+  .side p {
+    font-size: 1rem;
+    margin: 0.375rem 0 0;
+    text-wrap: pretty;
+    min-height: 4.2em;
+  }
+  .joint {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .joint i {
+    position: absolute;
+    top: calc(50% - 1.75rem);
+    inset-inline: 0;
+    height: 2px;
+    overflow: hidden;
+    background: linear-gradient(90deg, #7fc4ff66, #ffb18799);
+  }
+  .joint i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, #fff);
+  }
+  .joint span {
+    display: grid;
+    place-items: center;
+    width: 5.75rem;
+    height: 5.75rem;
+    border-radius: 1.4375rem;
+    background: white;
+    box-shadow:
+      0 0 70px #63b1ff66,
+      0 18px 40px #0008;
+    position: relative;
+  }
+  .joint img {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+  .joint b {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    font-weight: 620;
+  }
+  .guide {
+    color: var(--blue);
+  }
+  @media (max-width: 900px) {
+    h2 {
+      font-size: min(10.5vw, 3.75rem);
+    }
+    .copy p {
+      font-size: 0.9688rem;
+      margin: 0.625rem auto 0.875rem;
+    }
+    .switch button {
+      font-size: 0.875rem;
+      padding: 0.5625rem 0.875rem;
+    }
+    .stage {
+      margin: 1rem 0 0.875rem;
+      max-width: 28.75rem;
+    }
+    article {
+      grid-template-columns: 1fr;
+      gap: 0.625rem;
+    }
+    article > * {
+      grid-column: 1 !important;
+      grid-row: auto;
+    }
+    .side {
+      padding: 0.875rem 1.125rem;
+      border-radius: 1.25rem;
+    }
+    .before {
+      order: 1;
+    }
+    .joint {
+      order: 0;
+      flex-direction: row;
+      gap: 0.75rem;
+      text-align: left;
+    }
+    .joint i,
+    .joint small {
+      display: none;
+    }
+    .joint span {
+      width: 2.625rem;
+      height: 2.625rem;
+      border-radius: 0.6875rem;
+    }
+    .joint img {
+      width: 1.625rem;
+      height: 1.625rem;
+    }
+    .joint b {
+      margin: 0;
+    }
+    .after {
+      order: 2;
+    }
+    .value {
+      height: 2.875rem;
+    }
+    code {
+      font-size: min(1.875rem, calc(100cqi / var(--longest) / 0.61));
+    }
+    .sign {
+      font-size: 4.5rem;
+    }
+    .side strong {
+      font-size: 1.0625rem;
+    }
+    .side p {
+      font-size: 0.875rem;
+      min-height: 0;
+      margin-top: 2px;
+    }
+    .guide {
+      font-size: 0.875rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .joint i::after {
+      animation: pass 2.6s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+    }
+    .panel:not(.crossing) article {
+      animation: swap 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .crossing .before {
+      opacity: var(--detail);
+      transform: translateX(calc(var(--late) * -9vw));
+    }
+    .crossing .joint {
+      opacity: var(--detail);
+      transform: scale(calc(0.6 + var(--detail) * 0.4));
+    }
+    .crossing .after {
+      opacity: var(--compare);
+      transform: translateX(calc((1 - var(--compare)) * 9vw));
+    }
+    .crossing .guide {
+      opacity: var(--detail);
+    }
+  }
+  @keyframes pass {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 260% 0;
+    }
+  }
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(0.875rem) scale(0.985);
+    }
+  }
+</style>

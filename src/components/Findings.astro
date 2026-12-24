@@ -1,0 +1,162 @@
+---
+import { contoso, examples, inWords, newest, longDate } from "../lib/contoso";
+import AppShots from "./AppShots.astro";
+const { summary, high } = contoso;
+---
+<section id="review" tabindex="-1" aria-labelledby="review-title">
+  <div class="panel review">
+    <div class="copy">
+      <h2 id="review-title">What needs <br/><em>attention?</em></h2>
+      <p>Contoso has {summary.findings} findings, {inWords(high.total)} of them high severity. Open one to see the setting behind it.</p>
+      <ul class="found">
+        {examples.map((item, i) => (
+          <li>
+            <button data-example={i} aria-pressed={i === 0} tabindex={i ? -1 : 0}>
+              <i class={item.severity}></i>
+              <span><b>{item.title}</b><small>{item.severity} · {item.resource}</small></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="about" aria-live="polite">
+        {examples.map((item, i) => <p data-evidence hidden={i !== 0}>{item.explanation}</p>)}
+      </div>
+    </div>
+    <AppShots
+      sizes="(max-width: 760px) 200vw, 76vw"
+      shots={examples.map((item, i) => [
+        `finding-${i + 1}`,
+        `The Review page of azdocs on ${longDate(newest.collected)}, with ${item.resource} selected: ${item.title}`,
+      ])}
+    />
+  </div>
+</section>
+<style>
+  .review {
+    justify-content: flex-start;
+    flex-direction: row-reverse;
+    gap: 5%;
+    padding: 0 max(6%, (100% - 80.625rem) / 2) 0 0;
+    background:
+      radial-gradient(ellipse 60% 75% at 24% 62%, #b9d6ff, transparent 70%),
+      linear-gradient(#fff, #eef4fd);
+  }
+  .copy {
+    width: 34%;
+    max-width: 26.875rem;
+    flex: none;
+  }
+  h2 {
+    font-size: min(4.9vw, 9.6vh, 4.75rem);
+  }
+  .copy > p {
+    margin: 1.25rem 0 1.625rem;
+  }
+  .review :global(.app) {
+    width: min(72vw, 126vh);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 -0.875rem;
+  }
+  li button {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    padding: 0.8125rem 1rem;
+    border-radius: 1.125rem;
+    text-align: left;
+  }
+  li button:hover {
+    color: inherit;
+    background: #ffffff8c;
+  }
+  li button[aria-pressed="true"] {
+    background: white;
+    box-shadow:
+      0 14px 30px -18px #0b2a5c59,
+      0 1px 3px #0b2a5c1f;
+  }
+  i {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    flex: none;
+    background: #0a84ff;
+  }
+  i.High {
+    background: #ff3b30;
+  }
+  i.Medium {
+    background: #ff9500;
+  }
+  b {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 620;
+  }
+  small {
+    overflow-wrap: anywhere;
+  }
+  .about {
+    min-height: 4.3em;
+  }
+  .about p {
+    font-size: 1rem;
+    margin: 1.125rem 0 0;
+    max-width: none;
+  }
+  @media (max-width: 900px) {
+    .review {
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.625rem 0 0;
+      gap: 1.25rem;
+    }
+    .copy {
+      width: auto;
+      max-width: 30rem;
+      margin: 0 7%;
+    }
+    h2 {
+      font-size: min(10.5vw, 3.75rem);
+    }
+    ul {
+      margin: 0;
+    }
+    li button {
+      padding: 0.5625rem 0.875rem;
+    }
+    b {
+      font-size: 0.9375rem;
+    }
+    small {
+      font-size: 0.75rem;
+    }
+    .copy > p {
+      margin: 0.75rem auto 0.875rem;
+    }
+    .about {
+      display: none;
+    }
+    .review :global(.app) {
+      width: 88%;
+      margin: 0 auto;
+      --phone-zoom: 2.2;
+      --phone-x: 0.5455;
+      --phone-y: 0.055;
+      --phone-shape: 1 / 0.94;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .crossing :global(.app) {
+      will-change: transform;
+      transform-origin: 20% 50%;
+      transform: perspective(100rem) translateX(calc(var(--early) * -26vw))
+        rotateY(calc(var(--early) * 26deg))
+        scale(calc(0.86 + var(--arrival) * 0.14 + var(--depart) * 0.16));
+    }
+  }
+</style>

@@ -1,0 +1,183 @@
+---
+import { contoso } from "../lib/contoso";
+import { download } from "../lib/downloads";
+import AppShots from "./AppShots.astro";
+type Format = (typeof contoso.code)[number];
+const about: Record<string, (format: Format) => string> = {
+  bicep: ({ fallback }) =>
+    `A module for each resource group. ${fallback} resources need their API version checked.`,
+  terraform: ({ resources, fallback }) =>
+    `With import blocks, so Terraform can take on what is already there. ${resources - fallback} resources use azurerm and ${fallback} use azapi.`,
+  azcli: ({ resources, fallback }) =>
+    `A script for each resource group. ${resources - fallback} resources have a command of their own and ${fallback} use a general one.`,
+};
+const formats = contoso.code.map((format) => ({
+  ...format,
+  about: about[format.key](format),
+  zip: download(format.download),
+}));
+const number = (n: number) => n.toLocaleString("en-GB");
+---
+<section id="code" tabindex="-1" aria-labelledby="code-title">
+  <div class="panel code">
+    <div class="copy">
+      <h2 id="code-title">Turn it into <br/><em>code.</em></h2>
+      <p>One snapshot becomes a first draft of your whole estate.</p>
+      <div class="switch" role="group" aria-label="Code format">
+        {formats.map(({ name }, i) => <button data-choice aria-pressed={i === 0} tabindex={i ? -1 : 0}>{name}</button>)}
+      </div>
+      <div class="facts" aria-live="polite">
+        {formats.map(({ name, resources, files, lines, about, zip }, i) => (
+          <article data-answer hidden={i !== 0}>
+            <dl>
+              <div><dd>{number(resources)}</dd><dt>resources</dt></div>
+              <div><dd>{number(files)}</dd><dt>files</dt></div>
+              <div><dd>{number(lines)}</dd><dt>lines</dt></div>
+            </dl>
+            <p>{about}</p>
+            <a href={zip.href} download aria-label={`Download Contoso as ${name}, ${zip.extension}, ${zip.bytes}`}>Download the {name} ↓</a>
+          </article>
+        ))}
+      </div>
+      <a class="guide" href="/docs/usage/iac/">What to check before you deploy →</a>
+    </div>
+    <AppShots
+      dark
+      sizes="(max-width: 760px) 190vw, 76vw"
+      shots={formats.map(({ key, name }) => [
+        `code-${key}`,
+        `The Infrastructure as Code page of azdocs in its dark appearance, showing the ${name} it wrote for Contoso’s web store`,
+      ])}
+    />
+  </div>
+</section>
+<style>
+  .code {
+    justify-content: flex-start;
+    gap: 5%;
+    padding: 0 0 0 max(6%, (100% - 80.625rem) / 2);
+    color: #f5f5f7;
+    --gray: #bcc3d6;
+    --blue: #a99bff;
+    background:
+      radial-gradient(ellipse 50% 66% at 78% 40%, #4a35c96b, transparent 74%),
+      radial-gradient(ellipse 44% 60% at 46% 96%, #0b5fd24d, transparent 76%),
+      #07070d;
+  }
+  .copy {
+    width: 32%;
+    max-width: 25.625rem;
+    flex: none;
+  }
+  h2 {
+    font-size: min(5.1vw, 10vh, 5rem);
+  }
+  h2 em {
+    background: linear-gradient(100deg, #7fb7ff, #a892ff 60%, #e0a6ff);
+    background-clip: text;
+    color: transparent;
+    padding-right: 0.06em;
+  }
+  .copy > p {
+    margin: 1.25rem 0 1.625rem;
+  }
+  .switch {
+    background: #ffffff17;
+  }
+  .switch [aria-pressed="true"] {
+    color: #17171c;
+  }
+  dl {
+    display: flex;
+    gap: 1.75rem;
+    margin: 1.875rem 0 0;
+  }
+  dl div {
+    display: flex;
+    flex-direction: column;
+  }
+  dd {
+    font-size: 2rem;
+    font-weight: 680;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  dt {
+    font-size: 0.875rem;
+    color: var(--gray);
+  }
+  .facts p {
+    font-size: 1rem;
+    margin: 1.125rem 0 0.875rem;
+    min-height: 4.2em;
+    text-wrap: pretty;
+  }
+  .copy a {
+    color: var(--blue);
+    display: block;
+    width: fit-content;
+  }
+  .guide {
+    margin-top: 0.625rem;
+  }
+  .code :global(.app) {
+    width: min(74vw, 132vh);
+  }
+  @media (max-width: 900px) {
+    .switch button {
+      padding: 0.625rem 1.125rem;
+      font-size: 0.875rem;
+    }
+    .code {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 1.5rem;
+      padding: 1.625rem 6% 1.75rem;
+    }
+    .copy {
+      width: 100%;
+      max-width: 30rem;
+    }
+    h2 {
+      font-size: min(10.5vw, 3.75rem);
+    }
+    h2 br {
+      display: none;
+    }
+    .copy > p {
+      margin: 0.75rem auto 1rem;
+    }
+    dl {
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    dd {
+      font-size: 1.5rem;
+    }
+    .facts p {
+      display: none;
+    }
+    .copy a {
+      margin: 0.625rem auto 0;
+      font-size: 0.9375rem;
+    }
+    .code :global(.app) {
+      width: 100%;
+      --phone-zoom: 1.92;
+      --phone-x: 0.172;
+      --phone-y: 0.075;
+      --phone-shape: 1 / 0.98;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .crossing :global(.app) {
+      will-change: transform;
+      transform-origin: 80% 50%;
+      transform: perspective(100rem) translateX(calc(var(--early) * 26vw))
+        rotateY(calc(var(--early) * -26deg))
+        scale(calc(0.86 + var(--arrival) * 0.14 + var(--depart) * 0.16));
+    }
+  }
+</style>

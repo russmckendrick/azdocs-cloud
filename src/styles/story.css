@@ -1,0 +1,29 @@
+@media (prefers-reduced-motion: no-preference) {
+  .panel.crossing {
+    pointer-events: none;
+    will-change: opacity, transform;
+    opacity: var(--arrival);
+    --late: calc(1 - var(--detail));
+    --early: calc(1 - var(--arrival));
+  }
+  .crossing .copy {
+    opacity: calc(var(--detail) - var(--depart));
+    transform: translateY(calc(var(--late) * 9vh - var(--depart) * 12vh));
+  }
+  .crossing .tour {
+    transform: perspective(81.25rem) rotateX(calc(-12deg * var(--depart)))
+      scale(calc(1 + var(--depart) * 0.44));
+  }
+  .crossing
+    :is(
+      .tour,
+      .copy) {
+    will-change: transform;
+  }
+  .regions.crossing .copy {
+    opacity: calc(var(--detail) - var(--depart) * 3);
+  }
+  .topology.crossing {
+    opacity: var(--surface);
+  }
+}
