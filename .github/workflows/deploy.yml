@@ -81,6 +81,11 @@ jobs:
         with:
           workspaces: "azdocs -> target/website"
 
+      - name: "🖥️ Make the screen big enough to photograph"
+        if: steps.export.outputs.cache-hit != 'true'
+        working-directory: site
+        run: swift scripts/ci-display.swift
+
       - name: "🏗️ Export Contoso and build the site"
         working-directory: site
         env:
