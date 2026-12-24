@@ -17,7 +17,7 @@ permissions:
 
 env:
   # Set the repository variable AZDOCS_REF to follow another branch or tag.
-  AZDOCS_REF: ${{ inputs.azdocs_ref || vars.AZDOCS_REF || 'single-app' }}
+  AZDOCS_REF: ${{ inputs.azdocs_ref || vars.AZDOCS_REF || 'main' }}
 
 jobs:
   build:
